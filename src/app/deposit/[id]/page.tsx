@@ -54,6 +54,7 @@ export default function DepositPage({ params }: { params: Promise<{ id: string }
 
           if (updated.status !== 'waiting') {
             showToast(`Depósito detectado! Status: ${updated.status}`, 'success');
+            router.push(`/tracker/${id}`);
           }
         }
       } catch {

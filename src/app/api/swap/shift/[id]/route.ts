@@ -12,7 +12,8 @@ export async function GET(
     }
 
     const forwarded = req.headers.get('x-forwarded-for');
-    const userIp = forwarded ? forwarded.split(',')[0].trim() : undefined;
+    const realIp = req.headers.get('x-real-ip');
+    const userIp = forwarded ? forwarded.split(',')[0].trim() : (realIp || undefined);
 
     const details = await fetchShiftDetails(id, userIp);
     if (!details) {

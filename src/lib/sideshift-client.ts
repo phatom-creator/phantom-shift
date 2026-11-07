@@ -65,7 +65,12 @@ export async function fetchPair(
   const tCoin = toCoin.toLowerCase();
   const tNet = toNet.toLowerCase();
 
-  const path = `/pair/${fCoin}-${fNet}/${tCoin}-${tNet}`;
+  const query = new URLSearchParams({
+    affiliateId: APP_CONFIG.defaultAffiliateId,
+    commissionRate: APP_CONFIG.defaultCommissionRate,
+  });
+
+  const path = `/pair/${fCoin}-${fNet}/${tCoin}-${tNet}?${query.toString()}`;
   const url = `${APP_CONFIG.apiBaseUrl}${path}`;
 
   const res = await fetch(url, {
