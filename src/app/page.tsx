@@ -162,6 +162,7 @@ export default function SwapPage() {
 
   // Invert coins
   function handleInvert() {
+    setQuote(null);
     const tempC = depositCoin;
     const tempN = depositNetwork;
     setDepositCoin(settleCoin);
@@ -172,6 +173,7 @@ export default function SwapPage() {
 
   // Handle Token Selected from Modal
   function handleTokenSelect(coin: Coin, network: string) {
+    setQuote(null);
     if (isSelectingDeposit) {
       setDepositCoin(coin.coin);
       setDepositNetwork(network);
@@ -232,31 +234,31 @@ export default function SwapPage() {
       let createdShift: ShiftDetails;
 
       if (isFixedRate) {
-        let currentQuote = quote;
-        if (!currentQuote) {
-          const qRes = await fetch('/api/swap/quote', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              depositCoin,
-              depositNetwork,
-              settleCoin,
-              settleNetwork,
-              depositAmount: cleanDepositAmount,
-            }),
-          });
-          if (!qRes.ok) {
-            const qErrData = await qRes.json().catch(() => ({}));
-            throw new Error(qErrData.error || 'Não foi possível gerar a cotação fixa no momento.');
-          }
-          currentQuote = await qRes.json();
+        // Garante SEMPRE uma cotação instantânea e atualizada para o par e montante atuais
+        const qRes = await fetch('/api/swap/quote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            depositCoin,
+            depositNetwork,
+            settleCoin,
+            settleNetwork,
+            depositAmount: cleanDepositAmount,
+          }),
+        });
+
+        if (!qRes.ok) {
+          const qErrData = await qRes.json().catch(() => ({}));
+          throw new Error(qErrData.error || 'Não foi possível gerar a cotação fixa no momento.');
         }
+
+        const freshQuote: QuoteResponse = await qRes.json();
 
         const res = await fetch('/api/swap/fixed', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            quoteId: currentQuote!.id,
+            quoteId: freshQuote.id,
             settleAddress: settleAddress.trim(),
             refundAddress: refundAddress.trim() || undefined,
             settleMemo: settleMemo.trim() || undefined,
