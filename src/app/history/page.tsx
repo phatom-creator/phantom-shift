@@ -1,0 +1,253 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { ArrowRight, Trash2, Globe, Clock, Loader2 } from 'lucide-react';
+import { getStoredShifts, clearStoredShifts } from '@/lib/storage';
+import { showToast } from '@/components/Toast';
+import { getCoinIconUrl } from '@/lib/constants';
+import type { UserOrderHistoryItem, RecentShift } from '@/types';
+
+export default function HistoryPage() {
+  const router = useRouter();
+  const [activeTab, setActiveTab] = useState<'local' | 'global'>('local');
+  const [localOrders, setLocalOrders] = useState<UserOrderHistoryItem[]>([]);
+  const [globalShifts, setGlobalShifts] = useState<RecentShift[]>([]);
+  const [isLoadingGlobal, setIsLoadingGlobal] = useState(false);
+
+  useEffect(() => {
+    setLocalOrders(getStoredShifts());
+  }, []);
+
+  async function loadGlobalFeed() {
+    setIsLoadingGlobal(true);
+    try {
+      const res = await fetch('/api/swap/recent');
+      if (res.ok) {
+        const data = await res.json();
+        setGlobalShifts(data);
+      }
+    } catch (err) {
+      console.error('Erro ao buscar feed global:', err);
+    } finally {
+      setIsLoadingGlobal(false);
+    }
+  }
+
+  function handleTabChange(tab: 'local' | 'global') {
+    setActiveTab(tab);
+    if (tab === 'global' && globalShifts.length === 0) {
+      loadGlobalFeed();
+    }
+  }
+
+  function handleClear() {
+    clearStoredShifts();
+    setLocalOrders([]);
+    showToast('Histórico local excluído.', 'info');
+  }
+
+  return (
+    <div className="flex flex-col gap-4 py-2 animate-fade-in">
+      {/* Header */}
+      <div className="flex items-end justify-between">
+        <div>
+          <h2 className="text-xl font-extrabold text-phantom-black tracking-tight">Atividade</h2>
+          <p className="text-xs text-phantom-muted mt-0.5">
+            Acompanhe suas transações e o fluxo global de swaps
+          </p>
+        </div>
+
+        {activeTab === 'local' && localOrders.length > 0 && (
+          <button
+            type="button"
+            onClick={handleClear}
+            className="flex items-center gap-1 text-xs font-bold text-red-600 hover:text-red-800"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            <span>Limpar</span>
+          </button>
+        )}
+      </div>
+
+      {/* Tab Switcher */}
+      <div className="bg-phantom-inset border border-phantom-border p-1 rounded-full grid grid-cols-2 gap-1">
+        <button
+          type="button"
+          onClick={() => handleTabChange('local')}
+          className={`py-2 px-3 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+            activeTab === 'local'
+              ? 'bg-phantom-black text-white shadow-sm'
+              : 'text-phantom-charcoal hover:text-phantom-black'
+          }`}
+        >
+          <Clock className="w-3.5 h-3.5" />
+          <span>Minhas Trocas ({localOrders.length})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleTabChange('global')}
+          className={`py-2 px-3 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+            activeTab === 'global'
+              ? 'bg-phantom-black text-white shadow-sm'
+              : 'text-phantom-charcoal hover:text-phantom-black'
+          }`}
+        >
+          <Globe className="w-3.5 h-3.5" />
+          <span>Feed Global</span>
+        </button>
+      </div>
+
+      {/* Content */}
+      {activeTab === 'local' ? (
+        localOrders.length === 0 ? (
+          <div className="bg-white border border-phantom-border rounded-3xl p-8 text-center shadow-sm my-4">
+            <span className="text-3xl block mb-2">🪙</span>
+            <h3 className="font-extrabold text-sm text-phantom-black">Nenhuma troca registrada</h3>
+            <p className="text-xs text-phantom-muted mt-1 max-w-[280px] mx-auto">
+              Suas trocas efetuadas neste dispositivo ficarão salvas com segurança aqui.
+            </p>
+            <button
+              type="button"
+              onClick={() => router.push('/')}
+              className="mt-5 bg-phantom-black text-white font-bold text-xs py-2.5 px-6 rounded-full hover:bg-phantom-charcoal"
+            >
+              Fazer Meu Primeiro Swap
+            </button>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2.5">
+            {localOrders.map((order) => (
+              <div
+                key={order.shiftId}
+                onClick={() => router.push(`/tracker/${order.shiftId}`)}
+                className="bg-white border border-phantom-border rounded-2xl p-4 shadow-sm hover:border-phantom-gold/60 cursor-pointer transition-all"
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-xs font-bold text-phantom-black">
+                      #{order.shiftId}
+                    </span>
+                    <span className="text-[10px] text-phantom-muted">
+                      {new Date(order.createdAt).toLocaleDateString('pt-BR', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </span>
+                  </div>
+
+                  <span
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full capitalize ${
+                      order.status === 'settled'
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : order.status === 'refund'
+                        ? 'bg-red-100 text-red-800'
+                        : 'bg-amber-100 text-amber-800'
+                    }`}
+                  >
+                    {order.status === 'settled'
+                      ? 'Concluído'
+                      : order.status === 'waiting'
+                      ? 'Aguardando'
+                      : order.status === 'pending'
+                      ? 'Na Mempool'
+                      : order.status}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <img
+                      src={getCoinIconUrl(order.depositCoin, order.depositNetwork)}
+                      alt={order.depositCoin}
+                      className="w-7 h-7 rounded-full object-contain"
+                      onError={(e) => {
+                        (e.target as HTMLElement).setAttribute('src', '/favicon.png');
+                      }}
+                    />
+                    <div>
+                      <div className="font-extrabold text-xs text-phantom-black">
+                        {order.depositAmount} {order.depositCoin.toUpperCase()}
+                      </div>
+                      <div className="text-[10px] text-phantom-muted">{order.depositNetwork}</div>
+                    </div>
+                  </div>
+
+                  <ArrowRight className="w-4 h-4 text-phantom-gold" />
+
+                  <div className="flex items-center gap-2 text-right">
+                    <div>
+                      <div className="font-extrabold text-xs text-emerald-700">
+                        {order.settleAmount} {order.settleCoin.toUpperCase()}
+                      </div>
+                      <div className="text-[10px] text-phantom-muted">{order.settleNetwork}</div>
+                    </div>
+                    <img
+                      src={getCoinIconUrl(order.settleCoin, order.settleNetwork)}
+                      alt={order.settleCoin}
+                      className="w-7 h-7 rounded-full object-contain"
+                      onError={(e) => {
+                        (e.target as HTMLElement).setAttribute('src', '/favicon.png');
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )
+      ) : isLoadingGlobal ? (
+        <div className="py-20 flex flex-col items-center justify-center text-center">
+          <Loader2 className="w-8 h-8 animate-spin text-phantom-gold mb-3" />
+          <h3 className="font-extrabold text-phantom-black text-sm">Carregando swaps recentes...</h3>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-2">
+          {globalShifts.map((shift, idx) => (
+            <div
+              key={idx}
+              className="bg-white border border-phantom-border rounded-2xl p-3 shadow-sm flex items-center justify-between"
+            >
+              <div className="flex items-center gap-2.5">
+                <div className="flex items-center -space-x-2">
+                  <img
+                    src={getCoinIconUrl(shift.depositCoin, shift.depositNetwork)}
+                    alt={shift.depositCoin}
+                    className="w-7 h-7 rounded-full object-contain border-2 border-white z-10"
+                    onError={(e) => {
+                      (e.target as HTMLElement).setAttribute('src', '/favicon.png');
+                    }}
+                  />
+                  <img
+                    src={getCoinIconUrl(shift.settleCoin, shift.settleNetwork)}
+                    alt={shift.settleCoin}
+                    className="w-7 h-7 rounded-full object-contain border-2 border-white"
+                    onError={(e) => {
+                      (e.target as HTMLElement).setAttribute('src', '/favicon.png');
+                    }}
+                  />
+                </div>
+                <div>
+                  <div className="font-extrabold text-xs text-phantom-black">
+                    {shift.depositAmount} {shift.depositCoin.toUpperCase()} → {shift.settleAmount}{' '}
+                    {shift.settleCoin.toUpperCase()}
+                  </div>
+                  <div className="text-[10px] text-phantom-muted">
+                    {shift.depositNetwork} → {shift.settleNetwork}
+                  </div>
+                </div>
+              </div>
+
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                Liquidado
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

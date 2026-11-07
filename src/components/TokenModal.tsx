@@ -1,0 +1,244 @@
+'use client';
+
+import { useState, useMemo, useEffect, useRef } from 'react';
+import { Search, X } from 'lucide-react';
+import { getCoinIconUrl } from '@/lib/constants';
+import type { Coin } from '@/types';
+
+interface TokenModalProps {
+  isOpen: boolean;
+  title?: string;
+  coins: Coin[];
+  forDeposit?: boolean;
+  onSelect: (coin: Coin, network: string) => void;
+  onClose: () => void;
+}
+
+const QUICK_NETWORKS: Record<string, string> = {
+  all: 'Todas as Redes',
+  mainnet: 'Nativas',
+  solana: 'Solana',
+  ethereum: 'Ethereum',
+  arbitrum: 'Arbitrum',
+  polygon: 'Polygon',
+  bsc: 'BNB Chain',
+  tron: 'Tron',
+};
+
+export function TokenModal({
+  isOpen,
+  title = 'Selecionar Ativo',
+  coins,
+  onSelect,
+  onClose,
+}: TokenModalProps) {
+  const [search, setSearch] = useState('');
+  const [selectedNetwork, setSelectedNetwork] = useState('all');
+  const modalRef = useRef<HTMLDivElement | null>(null);
+
+  // Esc key closes modal
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  const filteredCoins = useMemo(() => {
+    let result = coins;
+
+    if (search.trim()) {
+      const q = search.trim().toLowerCase();
+      result = result.filter(
+        (c) => c.coin.toLowerCase().includes(q) || c.name.toLowerCase().includes(q)
+      );
+    }
+
+    if (selectedNetwork !== 'all') {
+      result = result.filter((c) =>
+        c.networks.some((n) => n.toLowerCase() === selectedNetwork.toLowerCase())
+      );
+    }
+
+    return result.sort((a, b) => a.coin.length - b.coin.length || a.coin.localeCompare(b.coin));
+  }, [coins, search, selectedNetwork]);
+
+  if (!isOpen) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm animate-fade-in"
+      onClick={onClose}
+    >
+      <div
+        ref={modalRef}
+        onClick={(e) => e.stopPropagation()}
+        className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl border border-phantom-border shadow-elevated max-h-[85vh] flex flex-col overflow-hidden animate-slide-up"
+      >
+        {/* Drag handle */}
+        <div className="w-10 h-1.5 bg-phantom-border rounded-full mx-auto mt-3 mb-1" />
+
+        {/* Header */}
+        <div className="px-5 py-3 flex items-center justify-between border-b border-phantom-border">
+          <div>
+            <h3 className="text-lg font-extrabold text-phantom-black">{title}</h3>
+            <p className="text-xs text-phantom-muted">Mais de 200 criptoativos disponíveis</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-8 h-8 rounded-full flex items-center justify-center text-phantom-charcoal hover:bg-phantom-inset transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Search Input */}
+        <div className="px-5 pt-3 pb-2">
+          <div className="relative flex items-center">
+            <Search className="w-4 h-4 text-phantom-muted absolute left-3.5 pointer-events-none" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar por nome ou símbolo (ex: BTC, SOL, USDT)..."
+              className="w-full bg-phantom-inset border border-phantom-border rounded-xl pl-10 pr-9 py-2.5 text-sm font-semibold text-phantom-black placeholder:text-phantom-muted outline-none focus:border-phantom-gold transition-colors"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                className="absolute right-3 text-xs text-phantom-muted hover:text-phantom-black"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Network Filter Chips */}
+        <div className="px-5 py-2 flex gap-1.5 overflow-x-auto no-scrollbar">
+          {Object.entries(QUICK_NETWORKS).map(([key, label]) => {
+            const isSelected = selectedNetwork === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setSelectedNetwork(key)}
+                className={`flex-shrink-0 text-xs font-bold px-3 py-1.5 rounded-full border transition-all ${
+                  isSelected
+                    ? 'bg-phantom-black text-white border-phantom-black shadow-sm'
+                    : 'bg-white text-phantom-charcoal border-phantom-border hover:bg-phantom-inset'
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Token List */}
+        <div className="flex-1 overflow-y-auto px-4 py-2 space-y-2">
+          {filteredCoins.length === 0 ? (
+            <div className="py-12 text-center text-phantom-muted">
+              <span className="text-2xl block mb-2">🔍</span>
+              <p className="text-sm font-semibold">Nenhuma moeda encontrada</p>
+              <p className="text-xs text-phantom-muted mt-1">Tente pesquisar outro ticker ou limpar os filtros.</p>
+            </div>
+          ) : (
+            filteredCoins.map((coin) => {
+              const displayNetworks =
+                selectedNetwork !== 'all' && coin.networks.includes(selectedNetwork)
+                  ? [selectedNetwork]
+                  : coin.networks;
+              const primaryNet = displayNetworks[0] || 'mainnet';
+
+              return (
+                <div
+                  key={coin.coin}
+                  className="bg-white border border-phantom-border rounded-2xl p-3 hover:border-phantom-gold/60 transition-colors"
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-3">
+                      {/* Token icon */}
+                      <img
+                        src={getCoinIconUrl(coin.coin, primaryNet)}
+                        alt={coin.coin}
+                        className="w-9 h-9 rounded-full object-contain p-0.5 bg-phantom-bg border border-phantom-border"
+                        onError={(e) => {
+                          (e.target as HTMLElement).setAttribute('src', '/favicon.png');
+                        }}
+                      />
+                      <div>
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-extrabold text-sm text-phantom-black">
+                            {coin.coin.toUpperCase()}
+                          </span>
+                          {coin.hasMemo && (
+                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">
+                              Requer Memo
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-xs text-phantom-muted max-w-[180px] truncate">
+                          {coin.name}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Network selection buttons */}
+                  <div className="flex flex-wrap gap-1.5 pl-12">
+                    {displayNetworks.map((net) => (
+                      <button
+                        key={net}
+                        type="button"
+                        onClick={() => {
+                          onSelect(coin, net);
+                          onClose();
+                        }}
+                        className="bg-phantom-inset hover:bg-phantom-black hover:text-white border border-phantom-border text-phantom-charcoal text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 transition-all"
+                      >
+                        <span>{formatNetworkName(net)}</span>
+                        <span className="text-[9px] opacity-70">→</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function formatNetworkName(network: string): string {
+  switch (network.toLowerCase()) {
+    case 'mainnet':
+      return 'Nativa';
+    case 'lightning':
+      return 'Lightning ⚡';
+    case 'bsc':
+      return 'BNB Chain';
+    case 'arbitrum':
+      return 'Arbitrum One';
+    case 'optimism':
+      return 'Optimism';
+    case 'cchain':
+      return 'Avalanche C-Chain';
+    case 'tron':
+      return 'Tron (TRC20)';
+    case 'solana':
+      return 'Solana (SPL)';
+    case 'polygon':
+      return 'Polygon PoS';
+    case 'base':
+      return 'Base L2';
+    default:
+      return network.charAt(0).toUpperCase() + network.slice(1);
+  }
+}

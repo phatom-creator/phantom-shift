@@ -1,0 +1,28 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { createVariableShift } from '@/lib/sideshift-client';
+import type { CreateVariableShiftRequest } from '@/types';
+
+export async function POST(req: NextRequest) {
+  try {
+    const body: CreateVariableShiftRequest = await req.json();
+
+    if (!body.depositCoin || !body.depositNetwork || !body.settleCoin || !body.settleNetwork || !body.settleAddress) {
+      return NextResponse.json(
+        { error: 'Campos de moedas, redes e settleAddress são obrigatórios.' },
+        { status: 400 }
+      );
+    }
+
+    const forwarded = req.headers.get('x-forwarded-for');
+    const userIp = forwarded ? forwarded.split(',')[0].trim() : undefined;
+
+    const shift = await createVariableShift(body, userIp);
+    return NextResponse.json(shift);
+  } catch (error: any) {
+    console.error('API Error /variable:', error);
+    return NextResponse.json(
+      { error: error?.message || 'Erro ao registrar Variable Shift.' },
+      { status: 500 }
+    );
+  }
+}

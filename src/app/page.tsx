@@ -1,0 +1,628 @@
+'use client';
+
+import { useState, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
+import { ArrowDownUp, ShieldCheck, ChevronDown, ChevronUp, Copy, Check, Sparkles, Loader2 } from 'lucide-react';
+import { TokenModal } from '@/components/TokenModal';
+import { showToast } from '@/components/Toast';
+import { validateCryptoAddress } from '@/lib/validator';
+import { getStoredRefunds, saveStoredShift } from '@/lib/storage';
+import { APP_CONFIG, getCoinIconUrl } from '@/lib/constants';
+import type { Coin, Pair, QuoteResponse, ShiftDetails } from '@/types';
+
+export default function SwapPage() {
+  const router = useRouter();
+
+  // Mode: Fixed (Taxa Fixa) vs Variable (Taxa Variável)
+  const [isFixedRate, setIsFixedRate] = useState(true);
+
+  // Coins list & Modal state
+  const [coins, setCoins] = useState<Coin[]>([]);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isSelectingDeposit, setIsSelectingDeposit] = useState(true);
+
+  // Selected Coins & Amounts
+  const [depositCoin, setDepositCoin] = useState('sol');
+  const [depositNetwork, setDepositNetwork] = useState('mainnet');
+  const [depositAmount, setDepositAmount] = useState('1.5');
+
+  const [settleCoin, setSettleCoin] = useState('usdc');
+  const [settleNetwork, setSettleNetwork] = useState('solana');
+  const [estimatedSettleAmount, setEstimatedSettleAmount] = useState('0');
+
+  // Pair & Quote
+  const [pair, setPair] = useState<Pair | null>(null);
+  const [quote, setQuote] = useState<QuoteResponse | null>(null);
+  const [isCalculating, setIsCalculating] = useState(false);
+
+  // Addresses
+  const [settleAddress, setSettleAddress] = useState('');
+  const [settleMemo, setSettleMemo] = useState('');
+  const [refundAddress, setRefundAddress] = useState('');
+  const [showRefund, setShowRefund] = useState(false);
+
+  // State
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Check if settle coin requires memo
+  const requiresMemo = coins.find((c) => c.coin.toLowerCase() === settleCoin.toLowerCase())?.hasMemo || false;
+
+  // Address validation
+  const validation = settleAddress.trim()
+    ? validateCryptoAddress(settleAddress, settleCoin, settleNetwork)
+    : { isValid: false };
+
+  // Fetch coins list
+  useEffect(() => {
+    async function loadCoins() {
+      try {
+        const res = await fetch('/api/swap/coins');
+        if (res.ok) {
+          const data: Coin[] = await res.json();
+          setCoins(data);
+        }
+      } catch (err) {
+        console.error('Erro ao buscar moedas:', err);
+      }
+    }
+    loadCoins();
+  }, []);
+
+  // Preload default refund address from localStorage
+  useEffect(() => {
+    const saved = getStoredRefunds();
+    const dCoin = depositCoin.toLowerCase();
+    if (dCoin === 'sol' && saved.sol) setRefundAddress(saved.sol);
+    else if (dCoin === 'btc' && saved.btc) setRefundAddress(saved.btc);
+    else if (saved.evm) setRefundAddress(saved.evm);
+  }, [depositCoin]);
+
+  // Refresh Pair & Calculate Estimate
+  const refreshRate = useCallback(async () => {
+    setErrorMessage(null);
+    setIsCalculating(true);
+
+    try {
+      const pairUrl = `/api/swap/pair?fromCoin=${depositCoin}&fromNetwork=${depositNetwork}&toCoin=${settleCoin}&toNetwork=${settleNetwork}`;
+      const pairRes = await fetch(pairUrl);
+
+      if (pairRes.ok) {
+        const pairData: Pair = await pairRes.json();
+        setPair(pairData);
+
+        const depAmtNum = parseFloat(depositAmount);
+        const rateNum = parseFloat(pairData.rate);
+
+        if (!isNaN(depAmtNum) && depAmtNum > 0 && !isNaN(rateNum)) {
+          // If Fixed Rate mode, request guaranteed quote from server
+          if (isFixedRate) {
+            try {
+              const quoteRes = await fetch('/api/swap/quote', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  depositCoin,
+                  depositNetwork,
+                  settleCoin,
+                  settleNetwork,
+                  depositAmount: depositAmount,
+                }),
+              });
+
+              if (quoteRes.ok) {
+                const quoteData: QuoteResponse = await quoteRes.json();
+                setQuote(quoteData);
+                setEstimatedSettleAmount(quoteData.settleAmount);
+                setIsCalculating(false);
+                return;
+              }
+            } catch (qErr) {
+              console.warn('Erro ao obter cotação fixa garantida:', qErr);
+            }
+          }
+
+          // Fallback to pair calculation
+          const est = depAmtNum * rateNum;
+          setEstimatedSettleAmount(est > 1 ? est.toFixed(4) : est.toFixed(6));
+        }
+      } else {
+        setPair(null);
+        setEstimatedSettleAmount('0');
+      }
+    } catch (err) {
+      console.error('Erro ao atualizar taxa:', err);
+    } finally {
+      setIsCalculating(false);
+    }
+  }, [depositCoin, depositNetwork, settleCoin, settleNetwork, depositAmount, isFixedRate]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      refreshRate();
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [refreshRate]);
+
+  // Invert coins
+  function handleInvert() {
+    const tempC = depositCoin;
+    const tempN = depositNetwork;
+    setDepositCoin(settleCoin);
+    setDepositNetwork(settleNetwork);
+    setSettleCoin(tempC);
+    setSettleNetwork(tempN);
+  }
+
+  // Handle Token Selected from Modal
+  function handleTokenSelect(coin: Coin, network: string) {
+    if (isSelectingDeposit) {
+      setDepositCoin(coin.coin);
+      setDepositNetwork(network);
+    } else {
+      setSettleCoin(coin.coin);
+      setSettleNetwork(network);
+    }
+  }
+
+  // Paste address from clipboard
+  async function handlePaste() {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) {
+        setSettleAddress(text.trim());
+        showToast('Endereço colado com sucesso!', 'success');
+      }
+    } catch {
+      showToast('Permissão de colagem negada pelo navegador.', 'error');
+    }
+  }
+
+  // Execute Swap Creation
+  async function handleSwap() {
+    setErrorMessage(null);
+
+    if (!settleAddress.trim()) {
+      setErrorMessage('Por favor, insira o endereço de destino da sua carteira.');
+      return;
+    }
+
+    const val = validateCryptoAddress(settleAddress, settleCoin, settleNetwork);
+    if (!val.isValid) {
+      setErrorMessage(val.warningMessage || 'Endereço de destino inválido para esta moeda/rede.');
+      return;
+    }
+
+    const depNum = parseFloat(depositAmount);
+    if (isNaN(depNum) || depNum <= 0) {
+      setErrorMessage('Insira uma quantidade de envio válida maior que zero.');
+      return;
+    }
+
+    if (pair && parseFloat(pair.min) > 0 && depNum < parseFloat(pair.min)) {
+      setErrorMessage(`O valor mínimo para troca é de ${pair.min} ${depositCoin.toUpperCase()}.`);
+      return;
+    }
+
+    if (pair && parseFloat(pair.max) > 0 && depNum > parseFloat(pair.max)) {
+      setErrorMessage(`O valor máximo permitido é de ${pair.max} ${depositCoin.toUpperCase()}.`);
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      let createdShift: ShiftDetails;
+
+      if (isFixedRate) {
+        // Need quote first
+        let currentQuote = quote;
+        if (!currentQuote) {
+          const qRes = await fetch('/api/swap/quote', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              depositCoin,
+              depositNetwork,
+              settleCoin,
+              settleNetwork,
+              depositAmount,
+            }),
+          });
+          if (!qRes.ok) throw new Error('Não foi possível gerar a cotação fixa no momento.');
+          currentQuote = await qRes.json();
+        }
+
+        const res = await fetch('/api/swap/fixed', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            quoteId: currentQuote!.id,
+            settleAddress: settleAddress.trim(),
+            refundAddress: refundAddress.trim() || undefined,
+            settleMemo: settleMemo.trim() || undefined,
+          }),
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error || 'Falha ao registrar a ordem fixa.');
+        }
+
+        createdShift = await res.json();
+      } else {
+        // Variable rate
+        const res = await fetch('/api/swap/variable', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            depositCoin,
+            depositNetwork,
+            settleCoin,
+            settleNetwork,
+            settleAddress: settleAddress.trim(),
+            refundAddress: refundAddress.trim() || undefined,
+            settleMemo: settleMemo.trim() || undefined,
+          }),
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error || 'Falha ao registrar a ordem variável.');
+        }
+
+        createdShift = await res.json();
+      }
+
+      if (createdShift && createdShift.id) {
+        // Save to user history
+        saveStoredShift({
+          shiftId: createdShift.id,
+          type: createdShift.type,
+          depositCoin: createdShift.depositCoin,
+          depositNetwork: createdShift.depositNetwork,
+          depositAmount: createdShift.depositAmount || depositAmount,
+          settleCoin: createdShift.settleCoin,
+          settleNetwork: createdShift.settleNetwork,
+          settleAmount: createdShift.settleAmount || estimatedSettleAmount,
+          settleAddress: createdShift.settleAddress,
+          depositAddress: createdShift.depositAddress,
+          depositMemo: createdShift.depositMemo,
+          status: createdShift.status,
+          rate: createdShift.rate,
+          createdAt: new Date().toISOString(),
+          expiresAt: createdShift.expiresAt,
+        });
+
+        showToast('Ordem criada com sucesso!', 'success');
+        router.push(`/deposit/${createdShift.id}`);
+      }
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Erro inesperado ao criar swap.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-4 py-2">
+      {/* Rate Mode Toggle: Taxa Fixa vs Taxa Variável */}
+      <div className="bg-phantom-inset border border-phantom-border p-1 rounded-full grid grid-cols-2 gap-1">
+        <button
+          type="button"
+          onClick={() => setIsFixedRate(true)}
+          className={`py-2 px-3 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+            isFixedRate
+              ? 'bg-phantom-black text-white shadow-sm'
+              : 'text-phantom-charcoal hover:text-phantom-black'
+          }`}
+        >
+          <span>🔒 Taxa Fixa</span>
+          <span className="text-[10px] opacity-75 font-medium">(15 min)</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setIsFixedRate(false)}
+          className={`py-2 px-3 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+            !isFixedRate
+              ? 'bg-phantom-black text-white shadow-sm'
+              : 'text-phantom-charcoal hover:text-phantom-black'
+          }`}
+        >
+          <span>⚡ Taxa Variável</span>
+          <span className="text-[10px] opacity-75 font-medium">(Mercado)</span>
+        </button>
+      </div>
+
+      {/* Cards Container */}
+      <div className="relative flex flex-col gap-2">
+        {/* Card: Você Envia */}
+        <div className="bg-white border border-phantom-border rounded-2xl p-4 shadow-sm">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-phantom-muted">
+              Você Envia
+            </span>
+            {pair && (
+              <div className="text-[11px] text-phantom-muted flex items-center gap-1.5">
+                <span>
+                  Mín:{' '}
+                  <button
+                    type="button"
+                    onClick={() => setDepositAmount(pair.min)}
+                    className="font-bold text-phantom-gold hover:underline"
+                  >
+                    {pair.min}
+                  </button>
+                </span>
+                <span>•</span>
+                <span>
+                  Máx:{' '}
+                  <button
+                    type="button"
+                    onClick={() => setDepositAmount(pair.max)}
+                    className="font-bold text-phantom-gold hover:underline"
+                  >
+                    {pair.max}
+                  </button>
+                </span>
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setIsSelectingDeposit(true);
+                setIsModalOpen(true);
+              }}
+              className="flex items-center gap-2 bg-phantom-inset border border-phantom-border rounded-full py-1.5 px-3 hover:bg-phantom-hover transition-colors"
+            >
+              <img
+                src={getCoinIconUrl(depositCoin, depositNetwork)}
+                alt={depositCoin}
+                className="w-7 h-7 rounded-full object-contain"
+                onError={(e) => {
+                  (e.target as HTMLElement).setAttribute('src', '/favicon.png');
+                }}
+              />
+              <div className="text-left">
+                <div className="font-extrabold text-sm text-phantom-black leading-tight">
+                  {depositCoin.toUpperCase()}
+                </div>
+                <div className="text-[10px] text-phantom-muted capitalize leading-none">
+                  {depositNetwork}
+                </div>
+              </div>
+              <ChevronDown className="w-3.5 h-3.5 text-phantom-charcoal ml-0.5" />
+            </button>
+
+            <div className="flex-1 text-right">
+              <input
+                type="number"
+                step="any"
+                value={depositAmount}
+                onChange={(e) => setDepositAmount(e.target.value)}
+                placeholder="0.0"
+                className="w-full text-right text-2xl font-extrabold text-phantom-black bg-transparent outline-none tracking-tight placeholder:text-phantom-muted"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Floating Center Invert Button */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
+          <button
+            type="button"
+            onClick={handleInvert}
+            title="Inverter Moedas"
+            className="w-10 h-10 rounded-full bg-white border-2 border-phantom-border shadow-elevated flex items-center justify-center text-phantom-black hover:scale-110 active:scale-95 transition-all"
+          >
+            <ArrowDownUp className="w-4 h-4" strokeWidth={2.5} />
+          </button>
+        </div>
+
+        {/* Card: Você Recebe */}
+        <div className="bg-white border border-phantom-border rounded-2xl p-4 shadow-sm">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-phantom-muted">
+              Você Recebe (Estimado)
+            </span>
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-phantom-gold/20 text-phantom-charcoal border border-phantom-gold/40 flex items-center gap-1">
+              <Sparkles className="w-3 h-3 text-phantom-gold" />
+              Taxa {APP_CONFIG.publicCommissionPercentage}% inclusa
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setIsSelectingDeposit(false);
+                setIsModalOpen(true);
+              }}
+              className="flex items-center gap-2 bg-phantom-inset border border-phantom-border rounded-full py-1.5 px-3 hover:bg-phantom-hover transition-colors"
+            >
+              <img
+                src={getCoinIconUrl(settleCoin, settleNetwork)}
+                alt={settleCoin}
+                className="w-7 h-7 rounded-full object-contain"
+                onError={(e) => {
+                  (e.target as HTMLElement).setAttribute('src', '/favicon.png');
+                }}
+              />
+              <div className="text-left">
+                <div className="font-extrabold text-sm text-phantom-black leading-tight">
+                  {settleCoin.toUpperCase()}
+                </div>
+                <div className="text-[10px] text-phantom-muted capitalize leading-none">
+                  {settleNetwork}
+                </div>
+              </div>
+              <ChevronDown className="w-3.5 h-3.5 text-phantom-charcoal ml-0.5" />
+            </button>
+
+            <div className="flex-1 text-right">
+              <div className="text-2xl font-extrabold text-phantom-black tracking-tight">
+                {isCalculating ? (
+                  <span className="text-sm font-semibold text-phantom-muted">Calculando...</span>
+                ) : (
+                  estimatedSettleAmount || '0.0'
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Rate Info Bar */}
+      {pair && (
+        <div className="flex items-center justify-between px-3.5 py-2.5 bg-phantom-inset border border-phantom-border rounded-xl text-xs font-semibold text-phantom-charcoal">
+          <div className="flex items-center gap-1.5">
+            <span className="text-phantom-gold">✦</span>
+            <span>Taxa Atual:</span>
+          </div>
+          <div className="font-mono font-bold text-phantom-black">
+            1 {depositCoin.toUpperCase()} ≈ {parseFloat(pair.rate).toFixed(6)} {settleCoin.toUpperCase()}
+          </div>
+        </div>
+      )}
+
+      {/* Recipient Address Input */}
+      <div className="bg-white border border-phantom-border rounded-2xl p-4 shadow-sm flex flex-col gap-2">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <label className="text-xs font-extrabold text-phantom-black">
+              Endereço de Destino ({settleCoin.toUpperCase()})
+            </label>
+            {settleAddress.trim() && validation.isValid && (
+              <span className="text-[10px] font-bold text-emerald-600 flex items-center gap-0.5">
+                <Check className="w-3 h-3" /> Válido
+              </span>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={handlePaste}
+            className="text-xs font-bold text-phantom-gold hover:text-phantom-black flex items-center gap-1 transition-colors"
+          >
+            <Copy className="w-3 h-3" />
+            Colar
+          </button>
+        </div>
+
+        <input
+          type="text"
+          value={settleAddress}
+          onChange={(e) => setSettleAddress(e.target.value)}
+          placeholder={`Cole seu endereço de carteira ${settleNetwork}...`}
+          className="w-full bg-phantom-inset border border-phantom-border rounded-xl px-3.5 py-2.5 text-xs font-mono font-semibold text-phantom-black placeholder:text-phantom-muted outline-none focus:border-phantom-gold transition-colors"
+        />
+
+        {settleAddress.trim() && !validation.isValid && validation.warningMessage && (
+          <div className="text-[11px] font-semibold text-red-600 mt-0.5">
+            ⚠️ {validation.warningMessage}
+          </div>
+        )}
+
+        {/* Memo / Destination Tag field if required */}
+        {requiresMemo && (
+          <div className="mt-2 pt-2 border-t border-phantom-border flex flex-col gap-1.5">
+            <label className="text-[11px] font-bold text-amber-800">
+              Memo / Destination Tag (Obrigatório para esta rede)
+            </label>
+            <input
+              type="text"
+              value={settleMemo}
+              onChange={(e) => setSettleMemo(e.target.value)}
+              placeholder="Insira o Memo / Tag de destino..."
+              className="w-full bg-phantom-inset border border-phantom-border rounded-xl px-3.5 py-2 text-xs font-mono font-semibold text-phantom-black placeholder:text-phantom-muted outline-none focus:border-phantom-gold"
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Security: Refund Address (Collapsible) */}
+      <div className="bg-white border border-phantom-border rounded-2xl p-3.5 shadow-sm">
+        <button
+          type="button"
+          onClick={() => setShowRefund(!showRefund)}
+          className="w-full flex items-center justify-between text-left"
+        >
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-phantom-gold" />
+            <span className="text-xs font-extrabold text-phantom-black">
+              Endereço de Reembolso
+            </span>
+            <span className="text-[10px] text-phantom-muted">(Recomendado)</span>
+          </div>
+          {showRefund ? (
+            <ChevronUp className="w-4 h-4 text-phantom-muted" />
+          ) : (
+            <ChevronDown className="w-4 h-4 text-phantom-muted" />
+          )}
+        </button>
+
+        {showRefund && (
+          <div className="mt-2.5 pt-2.5 border-t border-phantom-border flex flex-col gap-1.5 animate-fade-in">
+            <p className="text-[11px] text-phantom-muted leading-relaxed">
+              Caso ocorra qualquer divergência de valor ou a cotação expire, seus fundos serão devolvidos para este endereço.
+            </p>
+            <input
+              type="text"
+              value={refundAddress}
+              onChange={(e) => setRefundAddress(e.target.value)}
+              placeholder={`Seu endereço para reembolso (${depositCoin.toUpperCase()})...`}
+              className="w-full bg-phantom-inset border border-phantom-border rounded-xl px-3.5 py-2 text-xs font-mono font-semibold text-phantom-black placeholder:text-phantom-muted outline-none focus:border-phantom-gold"
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Error Message Alert */}
+      {errorMessage && (
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 animate-fade-in">
+          <span>⚠️</span>
+          <span>{errorMessage}</span>
+        </div>
+      )}
+
+      {/* Action Button */}
+      <div className="flex flex-col gap-2 pt-1">
+        <button
+          type="button"
+          onClick={handleSwap}
+          disabled={isSubmitting}
+          className="w-full bg-phantom-black hover:bg-phantom-charcoal text-white font-extrabold py-3.5 px-4 rounded-full shadow-elevated flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+        >
+          {isSubmitting ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin text-phantom-gold" />
+              <span>Processando Swap...</span>
+            </>
+          ) : (
+            <>
+              <ArrowDownUp className="w-4 h-4 text-phantom-gold" />
+              <span>{isFixedRate ? 'Garantir Taxa & Trocar' : 'Trocar ao Melhor Preço'}</span>
+            </>
+          )}
+        </button>
+
+        <p className="text-center text-[10px] text-phantom-muted">
+          Swaps não-custodiais executados diretamente na blockchain via SideShift.ai.
+        </p>
+      </div>
+
+      {/* Token Selector Modal */}
+      <TokenModal
+        isOpen={isModalOpen}
+        title={isSelectingDeposit ? 'Enviar de qual moeda?' : 'Receber qual moeda?'}
+        coins={coins}
+        forDeposit={isSelectingDeposit}
+        onSelect={handleTokenSelect}
+        onClose={() => setIsModalOpen(false)}
+      />
+    </div>
+  );
+}
