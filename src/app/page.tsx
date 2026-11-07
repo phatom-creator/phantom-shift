@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { TokenModal } from '@/components/TokenModal';
 import { showToast } from '@/components/Toast';
-import { validateCryptoAddress } from '@/lib/validator';
+import { validateCryptoAddress, parseSideShiftError } from '@/lib/validator';
 import { getStoredRefunds, saveStoredShift } from '@/lib/storage';
 import { getCoinIconUrl } from '@/lib/constants';
 import type { Coin, Pair, QuoteResponse, ShiftDetails } from '@/types';
@@ -106,7 +106,8 @@ export default function SwapPage() {
         const pairData: Pair = await pairRes.json();
         setPair(pairData);
 
-        const depAmtNum = parseFloat(depositAmount);
+        const cleanAmt = depositAmount.replace(',', '.');
+        const depAmtNum = parseFloat(cleanAmt);
         const rateNum = parseFloat(pairData.rate);
 
         if (!isNaN(depAmtNum) && depAmtNum > 0 && !isNaN(rateNum)) {
@@ -121,7 +122,7 @@ export default function SwapPage() {
                   depositNetwork,
                   settleCoin,
                   settleNetwork,
-                  depositAmount: depositAmount,
+                  depositAmount: cleanAmt,
                 }),
               });
 
@@ -208,7 +209,8 @@ export default function SwapPage() {
       return;
     }
 
-    const depNum = parseFloat(depositAmount);
+    const cleanDepositAmount = depositAmount.replace(',', '.').trim();
+    const depNum = parseFloat(cleanDepositAmount);
     if (isNaN(depNum) || depNum <= 0) {
       setErrorMessage('Insira uma quantidade de envio válida maior que zero.');
       return;
@@ -240,10 +242,13 @@ export default function SwapPage() {
               depositNetwork,
               settleCoin,
               settleNetwork,
-              depositAmount,
+              depositAmount: cleanDepositAmount,
             }),
           });
-          if (!qRes.ok) throw new Error('Não foi possível gerar a cotação fixa no momento.');
+          if (!qRes.ok) {
+            const qErrData = await qRes.json().catch(() => ({}));
+            throw new Error(qErrData.error || 'Não foi possível gerar a cotação fixa no momento.');
+          }
           currentQuote = await qRes.json();
         }
 
@@ -273,6 +278,7 @@ export default function SwapPage() {
             depositNetwork,
             settleCoin,
             settleNetwork,
+            depositAmount: cleanDepositAmount,
             settleAddress: settleAddress.trim(),
             refundAddress: refundAddress.trim() || undefined,
             settleMemo: settleMemo.trim() || undefined,
@@ -293,7 +299,7 @@ export default function SwapPage() {
           type: createdShift.type,
           depositCoin: createdShift.depositCoin,
           depositNetwork: createdShift.depositNetwork,
-          depositAmount: createdShift.depositAmount || depositAmount,
+          depositAmount: createdShift.depositAmount || cleanDepositAmount,
           settleCoin: createdShift.settleCoin,
           settleNetwork: createdShift.settleNetwork,
           settleAmount: createdShift.settleAmount || estimatedSettleAmount,
@@ -310,7 +316,7 @@ export default function SwapPage() {
         router.push(`/deposit/${createdShift.id}`);
       }
     } catch (err: any) {
-      setErrorMessage(err.message || 'Erro inesperado ao criar swap.');
+      setErrorMessage(parseSideShiftError(err.message || err));
     } finally {
       setIsSubmitting(false);
     }

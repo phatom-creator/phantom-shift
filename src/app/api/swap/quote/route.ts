@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createQuote } from '@/lib/sideshift-client';
+import { parseSideShiftError } from '@/lib/validator';
 import type { QuoteRequest } from '@/types';
 
 export async function POST(req: NextRequest) {
@@ -20,9 +21,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(quote);
   } catch (error: any) {
     console.error('API Error /quote:', error);
+    const friendlyError = parseSideShiftError(error?.message || error);
     return NextResponse.json(
-      { error: error?.message || 'Falha ao gerar cotação com a rede SideShift.' },
-      { status: 500 }
+      { error: friendlyError },
+      { status: 400 }
     );
   }
 }

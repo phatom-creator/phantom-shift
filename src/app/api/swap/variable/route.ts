@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createVariableShift } from '@/lib/sideshift-client';
+import { parseSideShiftError } from '@/lib/validator';
 import type { CreateVariableShiftRequest } from '@/types';
 
 export async function POST(req: NextRequest) {
@@ -20,9 +21,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(shift);
   } catch (error: any) {
     console.error('API Error /variable:', error);
+    const friendlyError = parseSideShiftError(error?.message || error);
     return NextResponse.json(
-      { error: error?.message || 'Erro ao registrar Variable Shift.' },
-      { status: 500 }
+      { error: friendlyError },
+      { status: 400 }
     );
   }
 }
