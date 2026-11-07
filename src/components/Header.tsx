@@ -1,25 +1,60 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowLeftRight, Activity } from 'lucide-react';
+import { Activity } from 'lucide-react';
 import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler';
-import { APP_CONFIG } from '@/lib/constants';
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-40 w-full bg-phantom-bg/80 backdrop-blur-xl border-b border-phantom-border/60 px-4 py-3">
+    <header className="sticky top-0 z-40 w-full bg-phantom-bg/80 backdrop-blur-xl border-b border-phantom-border/60 px-4 py-2.5">
       <div className="max-w-[480px] mx-auto flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2.5 group select-none">
-          <div className="w-9 h-9 rounded-xl bg-neutral-900 dark:bg-white/10 border border-black/5 dark:border-white/15 text-white flex items-center justify-center shadow-sm group-hover:scale-105 active:scale-95 transition-all">
-            <ArrowLeftRight className="w-4 h-4 text-phantom-gold" strokeWidth={2.5} />
-          </div>
-          <div className="flex items-baseline tracking-[-0.035em]">
-            <span className="font-brand font-black text-[20px] text-phantom-black">
-              Phantom
-            </span>
-            <span className="font-brand font-bold text-[20px] text-phantom-gold ml-1">
-              Swap
-            </span>
+        <Link
+          href="/"
+          className="group relative flex items-center select-none active:scale-95 transition-transform"
+          title="Phantom Swap - Início"
+        >
+          {/* Logo Principal com Efeito Cyber Glitch */}
+          <div className="relative flex items-center">
+            {/* Dark Mode Base Logo (White) */}
+            <img
+              src="/logo.png"
+              alt="Phantom Swap"
+              className="hidden dark:block h-10 sm:h-11 w-auto object-contain transition-transform group-hover:scale-105"
+            />
+            {/* Light Mode Base Logo (Dark Charcoal) */}
+            <img
+              src="/logo-dark.png"
+              alt="Phantom Swap"
+              className="block dark:hidden h-10 sm:h-11 w-auto object-contain transition-transform group-hover:scale-105"
+            />
+
+            {/* Glitch Overlay Layers - Dark Mode */}
+            <img
+              src="/logo.png"
+              alt=""
+              aria-hidden="true"
+              className="glitch-layer-1 hidden dark:block absolute inset-0 h-10 sm:h-11 w-auto object-contain pointer-events-none"
+            />
+            <img
+              src="/logo.png"
+              alt=""
+              aria-hidden="true"
+              className="glitch-layer-2 hidden dark:block absolute inset-0 h-10 sm:h-11 w-auto object-contain pointer-events-none"
+            />
+
+            {/* Glitch Overlay Layers - Light Mode */}
+            <img
+              src="/logo-dark.png"
+              alt=""
+              aria-hidden="true"
+              className="glitch-layer-1 block dark:hidden absolute inset-0 h-10 sm:h-11 w-auto object-contain pointer-events-none"
+            />
+            <img
+              src="/logo-dark.png"
+              alt=""
+              aria-hidden="true"
+              className="glitch-layer-2 block dark:hidden absolute inset-0 h-10 sm:h-11 w-auto object-contain pointer-events-none"
+            />
           </div>
         </Link>
 
