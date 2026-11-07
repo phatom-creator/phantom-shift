@@ -133,7 +133,7 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
         <button
           type="button"
           onClick={() => router.push('/')}
-          className="flex items-center gap-1 text-xs font-bold text-phantom-charcoal hover:text-phantom-black bg-white border border-phantom-border px-3 py-1.5 rounded-full shadow-sm"
+          className="flex items-center gap-1.5 text-xs font-bold text-phantom-charcoal hover:text-phantom-black ios-glass-pill px-3.5 py-1.5 rounded-full active:scale-95"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Voltar</span>
@@ -143,9 +143,9 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
           type="button"
           onClick={() => loadShift(true)}
           disabled={isRefreshing}
-          className="flex items-center gap-1 text-xs font-bold text-phantom-charcoal hover:text-phantom-black bg-white border border-phantom-border px-3 py-1.5 rounded-full shadow-sm"
+          className="flex items-center gap-1.5 text-xs font-bold text-phantom-charcoal hover:text-phantom-black ios-glass-button-secondary px-3.5 py-1.5 rounded-full shadow-sm active:scale-95"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 text-phantom-gold ${isRefreshing ? 'animate-spin' : ''}`} />
           <span>Atualizar</span>
         </button>
       </div>
@@ -365,12 +365,12 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
         )}
       </div>
 
-      {/* Action Buttons */}
+      {/* Action Buttons com acabamento Apple iOS Glass */}
       <div className="flex flex-col gap-2 pt-1">
         <button
           type="button"
           onClick={() => router.push('/')}
-          className="w-full bg-phantom-black hover:bg-phantom-charcoal text-white font-extrabold text-sm py-3.5 px-4 rounded-full shadow-elevated transition-all"
+          className="w-full ios-glass-button-primary text-white font-extrabold text-sm py-4 px-4 rounded-full"
         >
           Iniciar Novo Câmbio
         </button>
@@ -379,9 +379,9 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
           href={getSupportChatUrl(shift.id)}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-full bg-white hover:bg-phantom-inset border border-phantom-border text-phantom-charcoal font-bold text-xs py-2.5 px-4 rounded-full flex items-center justify-center gap-1.5 transition-colors"
+          className="w-full ios-glass-button-secondary text-phantom-charcoal font-bold text-xs py-3 px-4 rounded-full flex items-center justify-center gap-1.5"
         >
-          <HelpCircle className="w-3.5 h-3.5" />
+          <HelpCircle className="w-3.5 h-3.5 text-phantom-gold" />
           <span>Suporte & Central de Ajuda</span>
           <ExternalLink className="w-3 h-3 opacity-60" />
         </a>

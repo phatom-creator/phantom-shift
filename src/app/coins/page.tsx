@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, Loader2, X } from 'lucide-react';
+import { CryptoIcon } from '@/components/CryptoIcon';
 import { getCoinIconUrl } from '@/lib/constants';
 import type { Coin } from '@/types';
 
@@ -63,13 +64,18 @@ export default function CoinsPage() {
   return (
     <div className="flex flex-col gap-4 py-2 animate-fade-in">
       {/* Header */}
-      <div>
-        <h2 className="text-xl font-extrabold text-phantom-black tracking-tight">
-          Mercado & Ativos Suportados
-        </h2>
-        <p className="text-xs text-phantom-muted mt-0.5">
-          Mais de 200 criptomoedas com liquidação direta em carteira
-        </p>
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-2xl bg-phantom-black text-phantom-gold flex items-center justify-center shadow-sm">
+          <CryptoIcon className="w-5 h-5" />
+        </div>
+        <div>
+          <h2 className="text-xl font-extrabold text-phantom-black tracking-tight">
+            Mercado & Ativos
+          </h2>
+          <p className="text-xs text-phantom-muted mt-0.5">
+            Mais de 200 criptomoedas com liquidação direta em carteira
+          </p>
+        </div>
       </div>
 
       {/* Search Input */}
@@ -80,7 +86,7 @@ export default function CoinsPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Buscar ativo por ticker ou nome (ex: BTC, ETH, SOL)..."
-          className="w-full bg-white border border-phantom-border rounded-xl pl-10 pr-9 py-2.5 text-xs font-semibold text-phantom-black placeholder:text-phantom-muted outline-none focus:border-phantom-gold shadow-sm transition-colors"
+          className="w-full bg-white/90 backdrop-blur-md border border-phantom-border rounded-2xl pl-10 pr-9 py-2.5 text-xs font-semibold text-phantom-black placeholder:text-phantom-muted outline-none focus:border-phantom-gold shadow-sm transition-colors"
         />
         {search && (
           <button
@@ -93,7 +99,7 @@ export default function CoinsPage() {
         )}
       </div>
 
-      {/* Filter Chips */}
+      {/* Filter Chips estilo Apple iOS Glass */}
       <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
         {FILTER_OPTIONS.map((f) => {
           const isSel = selectedFilter === f.key;
@@ -102,10 +108,10 @@ export default function CoinsPage() {
               key={f.key}
               type="button"
               onClick={() => setSelectedFilter(f.key)}
-              className={`flex-shrink-0 text-xs font-bold px-3 py-1.5 rounded-full border transition-all ${
+              className={`flex-shrink-0 text-xs font-bold px-3.5 py-1.5 rounded-full border transition-all active:scale-95 ${
                 isSel
                   ? 'bg-phantom-black text-white border-phantom-black shadow-sm'
-                  : 'bg-white text-phantom-charcoal border-phantom-border hover:bg-phantom-inset'
+                  : 'ios-glass-pill text-phantom-charcoal hover:bg-white'
               }`}
             >
               {f.label}
@@ -134,7 +140,7 @@ export default function CoinsPage() {
               return (
                 <div
                   key={coin.coin}
-                  className="bg-white border border-phantom-border rounded-2xl p-3.5 shadow-sm flex items-center justify-between hover:border-phantom-gold/60 transition-colors"
+                  className="bg-white/85 backdrop-blur-sm border border-phantom-border/80 rounded-2xl p-3.5 shadow-sm flex items-center justify-between hover:border-phantom-gold/60 transition-colors"
                 >
                   <div className="flex items-center gap-3">
                     <img
@@ -166,7 +172,7 @@ export default function CoinsPage() {
                     <button
                       type="button"
                       onClick={() => router.push('/')}
-                      className="bg-phantom-black hover:bg-phantom-charcoal text-white font-extrabold text-xs px-4 py-1.5 rounded-full transition-all shadow-sm"
+                      className="ios-glass-button-primary text-white font-extrabold text-xs px-4 py-1.5 rounded-full shadow-sm"
                     >
                       Trocar
                     </button>

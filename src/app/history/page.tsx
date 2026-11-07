@@ -84,39 +84,39 @@ export default function HistoryPage() {
             type="button"
             onClick={() => loadGlobalFeed(true)}
             disabled={isRefreshingGlobal}
-            className="flex items-center gap-1 text-xs font-bold text-phantom-charcoal hover:text-phantom-black bg-white border border-phantom-border px-3 py-1.5 rounded-full shadow-sm"
+            className="flex items-center gap-1.5 text-xs font-bold text-phantom-charcoal hover:text-phantom-black ios-glass-button-secondary px-3.5 py-1.5 rounded-full shadow-sm active:scale-95"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingGlobal ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-phantom-gold ${isRefreshingGlobal ? 'animate-spin' : ''}`} />
             <span>Atualizar</span>
           </button>
         )}
       </div>
 
-      {/* Tab Switcher */}
-      <div className="bg-phantom-inset border border-phantom-border p-1 rounded-full grid grid-cols-2 gap-1">
+      {/* Tab Switcher com Apple iOS Glass */}
+      <div className="ios-glass-pill p-1 rounded-full grid grid-cols-2 gap-1">
         <button
           type="button"
           onClick={() => handleTabChange('local')}
-          className={`py-2 px-3 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+          className={`py-2 px-3 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 active:scale-95 ${
             activeTab === 'local'
               ? 'bg-phantom-black text-white shadow-sm'
               : 'text-phantom-charcoal hover:text-phantom-black'
           }`}
         >
-          <Clock className="w-3.5 h-3.5" />
+          <Clock className="w-3.5 h-3.5 text-phantom-gold" />
           <span>Minhas Trocas ({localOrders.length})</span>
         </button>
 
         <button
           type="button"
           onClick={() => handleTabChange('global')}
-          className={`py-2 px-3 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+          className={`py-2 px-3 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 active:scale-95 ${
             activeTab === 'global'
               ? 'bg-phantom-black text-white shadow-sm'
               : 'text-phantom-charcoal hover:text-phantom-black'
           }`}
         >
-          <Globe className="w-3.5 h-3.5" />
+          <Globe className="w-3.5 h-3.5 text-phantom-gold" />
           <span>Feed Global</span>
         </button>
       </div>

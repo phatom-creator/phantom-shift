@@ -220,7 +220,7 @@ export default function DepositPage({ params }: { params: Promise<{ id: string }
         <button
           type="button"
           onClick={() => copyToClipboard(shift.depositAddress || '', 'Endereço')}
-          className="w-full bg-phantom-black hover:bg-phantom-charcoal text-white font-bold text-xs py-3 px-4 rounded-full flex items-center justify-center gap-2 shadow-sm transition-all"
+          className="w-full ios-glass-button-primary text-white font-bold text-xs py-3.5 px-4 rounded-full flex items-center justify-center gap-2"
         >
           <Copy className="w-4 h-4 text-phantom-gold" />
           <span>Copiar Endereço de Depósito</span>
@@ -278,12 +278,12 @@ export default function DepositPage({ params }: { params: Promise<{ id: string }
         </div>
       </div>
 
-      {/* Next Step Action */}
+      {/* Next Step Action com acabamento Apple iOS Glass */}
       <div className="flex flex-col gap-2 pt-1">
         <button
           type="button"
           onClick={() => router.push(`/tracker/${shift.id}`)}
-          className="w-full bg-phantom-black hover:bg-phantom-charcoal text-white font-extrabold text-sm py-3.5 px-4 rounded-full shadow-elevated flex items-center justify-center gap-2 transition-all"
+          className="w-full ios-glass-button-primary text-white font-extrabold text-sm py-4 px-4 rounded-full flex items-center justify-center gap-2"
         >
           <Clock className="w-4 h-4 text-phantom-gold" />
           <span>Acompanhar Status ao Vivo</span>
@@ -293,9 +293,9 @@ export default function DepositPage({ params }: { params: Promise<{ id: string }
           href={getSupportChatUrl(shift.id)}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-full bg-white hover:bg-phantom-inset border border-phantom-border text-phantom-charcoal font-bold text-xs py-2.5 px-4 rounded-full flex items-center justify-center gap-1.5 transition-colors"
+          className="w-full ios-glass-button-secondary text-phantom-charcoal font-bold text-xs py-3 px-4 rounded-full flex items-center justify-center gap-1.5"
         >
-          <HelpCircle className="w-3.5 h-3.5" />
+          <HelpCircle className="w-3.5 h-3.5 text-phantom-gold" />
           <span>Suporte & Central de Ajuda</span>
           <ExternalLink className="w-3 h-3 opacity-60" />
         </a>

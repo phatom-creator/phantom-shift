@@ -38,11 +38,23 @@ export function TokenModal({
 
   useEffect(() => {
     if (!isOpen) return;
+
+    // Trava a rolagem da página inferior tanto no body quanto no html
+    const originalBodyOverflow = document.body.style.overflow;
+    const originalHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = originalBodyOverflow;
+      document.documentElement.style.overflow = originalHtmlOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isOpen, onClose]);
 
   const filteredCoins = useMemo(() => {
@@ -68,13 +80,18 @@ export function TokenModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-md animate-fade-in overscroll-none touch-none"
       onClick={onClose}
+      onTouchMove={(e) => {
+        if (e.target === e.currentTarget) {
+          e.preventDefault();
+        }
+      }}
     >
       <div
         ref={modalRef}
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl border border-phantom-border shadow-elevated max-h-[85vh] flex flex-col overflow-hidden animate-slide-up"
+        className="w-full sm:max-w-md bg-white/95 backdrop-blur-2xl rounded-t-3xl sm:rounded-3xl border border-white/60 shadow-elevated max-h-[85vh] flex flex-col overflow-hidden animate-slide-up overscroll-contain"
       >
         {/* Drag handle */}
         <div className="w-10 h-1.5 bg-phantom-border rounded-full mx-auto mt-3 mb-1" />
@@ -139,7 +156,7 @@ export function TokenModal({
         </div>
 
         {/* Token List */}
-        <div className="flex-1 overflow-y-auto px-4 py-2 space-y-2">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-2 space-y-2">
           {filteredCoins.length === 0 ? (
             <div className="py-12 text-center text-phantom-muted">
               <Search className="w-8 h-8 text-phantom-muted mx-auto mb-2" />

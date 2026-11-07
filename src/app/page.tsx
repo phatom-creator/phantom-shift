@@ -318,12 +318,12 @@ export default function SwapPage() {
 
   return (
     <div className="flex flex-col gap-4 py-2">
-      {/* Rate Mode Toggle: Taxa Fixa vs Taxa Variável */}
-      <div className="bg-phantom-inset border border-phantom-border p-1 rounded-full grid grid-cols-2 gap-1">
+      {/* Rate Mode Toggle: Taxa Fixa vs Taxa Variável com Apple iOS Glass */}
+      <div className="ios-glass-pill p-1 rounded-full grid grid-cols-2 gap-1">
         <button
           type="button"
           onClick={() => setIsFixedRate(true)}
-          className={`py-2 px-3 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+          className={`py-2 px-3 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 active:scale-95 ${
             isFixedRate
               ? 'bg-phantom-black text-white shadow-sm'
               : 'text-phantom-charcoal hover:text-phantom-black'
@@ -337,7 +337,7 @@ export default function SwapPage() {
         <button
           type="button"
           onClick={() => setIsFixedRate(false)}
-          className={`py-2 px-3 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+          className={`py-2 px-3 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 active:scale-95 ${
             !isFixedRate
               ? 'bg-phantom-black text-white shadow-sm'
               : 'text-phantom-charcoal hover:text-phantom-black'
@@ -391,7 +391,7 @@ export default function SwapPage() {
                 setIsSelectingDeposit(true);
                 setIsModalOpen(true);
               }}
-              className="flex items-center gap-2 bg-phantom-inset border border-phantom-border rounded-full py-1.5 px-3 hover:bg-phantom-hover transition-colors"
+              className="flex items-center gap-2 ios-glass-pill py-1.5 px-3 hover:bg-white active:scale-95 transition-all"
             >
               <img
                 src={getCoinIconUrl(depositCoin, depositNetwork)}
@@ -431,7 +431,7 @@ export default function SwapPage() {
             type="button"
             onClick={handleInvert}
             title="Inverter Moedas"
-            className="w-10 h-10 rounded-full bg-white border-2 border-phantom-border shadow-elevated flex items-center justify-center text-phantom-black hover:scale-110 active:scale-95 transition-all"
+            className="w-11 h-11 rounded-full ios-glass-button-secondary border border-white/80 shadow-elevated flex items-center justify-center text-phantom-black hover:scale-105 active:scale-90 transition-all"
           >
             <ArrowDownUp className="w-4 h-4" strokeWidth={2.5} />
           </button>
@@ -456,7 +456,7 @@ export default function SwapPage() {
                 setIsSelectingDeposit(false);
                 setIsModalOpen(true);
               }}
-              className="flex items-center gap-2 bg-phantom-inset border border-phantom-border rounded-full py-1.5 px-3 hover:bg-phantom-hover transition-colors"
+              className="flex items-center gap-2 ios-glass-pill py-1.5 px-3 hover:bg-white active:scale-95 transition-all"
             >
               <img
                 src={getCoinIconUrl(settleCoin, settleNetwork)}
@@ -604,13 +604,13 @@ export default function SwapPage() {
         </div>
       )}
 
-      {/* Action Button */}
+      {/* Action Button com acabamento Apple iOS Frosted Dark Glass */}
       <div className="flex flex-col gap-2 pt-1">
         <button
           type="button"
           onClick={handleSwap}
           disabled={isSubmitting}
-          className="w-full bg-phantom-black hover:bg-phantom-charcoal text-white font-extrabold py-3.5 px-4 rounded-full shadow-elevated flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+          className="w-full ios-glass-button-primary text-white font-extrabold py-4 px-4 rounded-full flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed text-sm active:scale-[0.98]"
         >
           {isSubmitting ? (
             <>

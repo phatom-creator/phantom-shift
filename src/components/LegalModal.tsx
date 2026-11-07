@@ -13,26 +13,43 @@ interface LegalModalProps {
 export function LegalModal({ type, onClose }: LegalModalProps) {
   useEffect(() => {
     if (!type) return;
+
+    // Trava a rolagem da página inferior tanto no body quanto no html
+    const originalBodyOverflow = document.body.style.overflow;
+    const originalHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = originalBodyOverflow;
+      document.documentElement.style.overflow = originalHtmlOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [type, onClose]);
 
   if (!type) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-md animate-fade-in overscroll-none touch-none"
       onClick={onClose}
+      onTouchMove={(e) => {
+        if (e.target === e.currentTarget) {
+          e.preventDefault();
+        }
+      }}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg bg-white rounded-3xl border border-phantom-border shadow-elevated overflow-hidden flex flex-col max-h-[85vh] animate-slide-up"
+        className="w-full max-w-lg bg-white/95 backdrop-blur-2xl rounded-t-3xl sm:rounded-3xl border border-white/60 shadow-elevated overflow-hidden flex flex-col max-h-[88vh] sm:max-h-[85vh] animate-slide-up overscroll-contain"
       >
         {/* Header */}
-        <div className="px-6 py-4 border-b border-phantom-border flex items-center justify-between bg-phantom-bg/50">
+        <div className="px-6 py-4 border-b border-phantom-border/60 flex items-center justify-between bg-phantom-bg/60 backdrop-blur-md">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-phantom-black text-phantom-gold flex items-center justify-center shadow-sm">
               {type === 'terms' ? (
@@ -52,14 +69,14 @@ export function LegalModal({ type, onClose }: LegalModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-phantom-charcoal hover:bg-phantom-inset transition-colors"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-phantom-charcoal hover:bg-phantom-inset transition-colors active:scale-90"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Modal Body */}
-        <div className="px-6 py-5 overflow-y-auto space-y-4 text-xs leading-relaxed text-phantom-charcoal">
+        <div className="px-6 py-5 overflow-y-auto overscroll-contain space-y-4 text-xs leading-relaxed text-phantom-charcoal">
           {type === 'terms' ? (
             <>
               <section className="space-y-1">
