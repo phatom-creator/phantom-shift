@@ -226,9 +226,9 @@ export default function SettingsPage() {
       {/* About & Legal Footer with In-App Modals */}
       <div className="text-center py-3 text-[11px] text-phantom-muted flex flex-col gap-1">
         <div className="font-semibold text-phantom-charcoal">
-          {APP_CONFIG.name} • Versão {APP_CONFIG.version}
+          {APP_CONFIG.name} • {APP_CONFIG.version}
         </div>
-        <div>Protocolo Não-Custodial de Câmbio Cripto • Direto para sua Carteira</div>
+        <div>{t('footerTagline')}</div>
         <div className="flex items-center justify-center gap-4 mt-2 font-bold text-phantom-gold">
           <button
             type="button"

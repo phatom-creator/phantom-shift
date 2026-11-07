@@ -12,7 +12,7 @@ import type { UserOrderHistoryItem, RecentShift } from '@/types';
 
 export default function HistoryPage() {
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [activeTab, setActiveTab] = useState<'local' | 'global'>('local');
   const [localOrders, setLocalOrders] = useState<UserOrderHistoryItem[]>([]);
   const [globalShifts, setGlobalShifts] = useState<RecentShift[]>([]);
@@ -169,7 +169,7 @@ export default function HistoryPage() {
                       #{order.shiftId}
                     </span>
                     <span className="text-[10px] text-phantom-muted">
-                      {new Date(order.createdAt).toLocaleDateString('pt-BR', {
+                      {new Date(order.createdAt).toLocaleDateString(language, {
                         day: '2-digit',
                         month: '2-digit',
                         hour: '2-digit',
@@ -188,11 +188,11 @@ export default function HistoryPage() {
                     }`}
                   >
                     {order.status === 'settled'
-                      ? 'Concluído'
+                      ? t('completed')
                       : order.status === 'waiting'
-                      ? 'Aguardando'
+                      ? t('waiting')
                       : order.status === 'pending'
-                      ? 'Na Mempool'
+                      ? t('inMempool')
                       : order.status}
                   </span>
                 </div>

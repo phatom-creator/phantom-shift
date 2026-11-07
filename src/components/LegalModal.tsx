@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, ShieldCheck, FileText, Check } from 'lucide-react';
+import { useLanguage } from '@/context/LanguageContext';
 
 export type LegalModalType = 'terms' | 'privacy' | null;
 
@@ -13,6 +14,7 @@ interface LegalModalProps {
 
 export function LegalModal({ type, onClose }: LegalModalProps) {
   const [mounted, setMounted] = useState(false);
+  const { t } = useLanguage();
 
   useEffect(() => {
     setMounted(true);
@@ -41,9 +43,11 @@ export function LegalModal({ type, onClose }: LegalModalProps) {
 
   if (!mounted || !type) return null;
 
+  const isTerms = type === 'terms';
+
   const modalContent = (
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-black/65 backdrop-blur-md animate-fade-in overscroll-none touch-none"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3.5 sm:p-6 bg-black/60 dark:bg-black/75 backdrop-blur-xl animate-fade-in overscroll-none touch-none"
       onClick={onClose}
       onTouchMove={(e) => {
         if (e.target === e.currentTarget) {
@@ -53,24 +57,24 @@ export function LegalModal({ type, onClose }: LegalModalProps) {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl bg-white rounded-3xl border border-phantom-border/60 shadow-2xl overflow-hidden flex flex-col max-h-[88vh] sm:max-h-[82vh] animate-slide-up overscroll-contain"
+        className="w-full max-w-xl ios-glass-menu border border-black/8 dark:border-white/10 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[86vh] sm:max-h-[80vh] animate-slide-up overscroll-contain"
       >
-        {/* Header fixo no topo */}
-        <div className="px-6 py-4.5 border-b border-phantom-border/80 flex items-center justify-between bg-white/95 backdrop-blur-xl shrink-0">
+        {/* Header no estilo Apple iOS Sheet */}
+        <div className="px-5 sm:px-6 py-4 border-b border-black/5 dark:border-white/5 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-phantom-black text-phantom-gold flex items-center justify-center shadow-sm shrink-0">
-              {type === 'terms' ? (
-                <FileText className="w-4 h-4" />
+            <div className="w-10 h-10 rounded-2xl bg-neutral-900 dark:bg-white/10 border border-black/5 dark:border-white/15 text-phantom-gold flex items-center justify-center shadow-sm shrink-0">
+              {isTerms ? (
+                <FileText className="w-4 h-4 text-phantom-gold" strokeWidth={2.5} />
               ) : (
-                <ShieldCheck className="w-4 h-4" />
+                <ShieldCheck className="w-4 h-4 text-phantom-gold" strokeWidth={2.5} />
               )}
             </div>
             <div>
-              <h3 className="font-extrabold text-base sm:text-lg text-phantom-black leading-tight">
-                {type === 'terms' ? 'Termos de Uso' : 'Política de Privacidade'}
+              <h3 className="font-extrabold text-base sm:text-lg text-phantom-black leading-tight tracking-tight">
+                {isTerms ? t('termsOfUse') : t('privacyPolicyTitle')}
               </h3>
-              <p className="text-[11px] sm:text-xs text-phantom-muted">
-                Phantom Swap • Protocolo Descentralizado
+              <p className="text-[11px] text-phantom-muted">
+                {t('decentralizedProtocolBadge')}
               </p>
             </div>
           </div>
@@ -78,144 +82,115 @@ export function LegalModal({ type, onClose }: LegalModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-phantom-inset hover:bg-phantom-hover flex items-center justify-center text-phantom-charcoal transition-colors active:scale-90"
-            title="Fechar"
+            className="w-8 h-8 rounded-full ios-glass-pill flex items-center justify-center text-phantom-charcoal hover:scale-105 active:scale-95 transition-all select-none"
+            title={t('close')}
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Modal Body com rolagem suave e tipografia confortável para Desktop & Mobile */}
-        <div className="px-6 sm:px-8 py-6 overflow-y-auto overscroll-contain space-y-5 text-xs sm:text-sm leading-relaxed text-phantom-charcoal">
-          {type === 'terms' ? (
+        {/* Modal Body: Cartões de agrupamento suaves estilo Apple iOS sem linhas brancas bruscas */}
+        <div className="px-5 sm:px-6 py-5 overflow-y-auto overscroll-contain space-y-3">
+          {isTerms ? (
             <>
-              <section className="space-y-1.5 pb-4 border-b border-phantom-border/40">
-                <h4 className="font-extrabold text-sm sm:text-base text-phantom-black">
-                  1. Natureza Não-Custodial do Serviço
+              <div className="p-4 rounded-2xl bg-black/[0.025] dark:bg-white/[0.035] border border-black/[0.04] dark:border-white/[0.06] space-y-1.5 transition-colors">
+                <h4 className="font-extrabold text-xs sm:text-sm text-phantom-black tracking-tight">
+                  {t('terms1Title')}
                 </h4>
-                <p>
-                  A <strong>Phantom Swap</strong> opera exclusivamente como uma interface
-                  descentralizada e automatizada de roteamento de câmbio de criptoativos. Não
-                  custodiamos, retemos ou temos acesso às suas chaves privadas, carteiras ou
-                  criptomoedas em nenhum momento da transação. Todas as operações são liquidadas
-                  diretamente de carteira para carteira (<em>direct-to-wallet</em>).
+                <p className="text-xs leading-relaxed text-phantom-muted dark:text-neutral-300">
+                  {t('terms1Text')}
                 </p>
-              </section>
+              </div>
 
-              <section className="space-y-1.5 pb-4 border-b border-phantom-border/40">
-                <h4 className="font-extrabold text-sm sm:text-base text-phantom-black">
-                  2. Irreversibilidade das Transações Blockchain
+              <div className="p-4 rounded-2xl bg-black/[0.025] dark:bg-white/[0.035] border border-black/[0.04] dark:border-white/[0.06] space-y-1.5 transition-colors">
+                <h4 className="font-extrabold text-xs sm:text-sm text-phantom-black tracking-tight">
+                  {t('terms2Title')}
                 </h4>
-                <p>
-                  As transações executadas em redes blockchain são definitivas e irreversíveis por
-                  natureza de consenso. Uma vez que uma transação de depósito é confirmada em bloco,
-                  não é possível cancelar, reverter ou alterar os parâmetros da troca.
+                <p className="text-xs leading-relaxed text-phantom-muted dark:text-neutral-300">
+                  {t('terms2Text')}
                 </p>
-              </section>
+              </div>
 
-              <section className="space-y-1.5 pb-4 border-b border-phantom-border/40">
-                <h4 className="font-extrabold text-sm sm:text-base text-phantom-black">
-                  3. Responsabilidade pelos Endereços e Redes
+              <div className="p-4 rounded-2xl bg-black/[0.025] dark:bg-white/[0.035] border border-black/[0.04] dark:border-white/[0.06] space-y-1.5 transition-colors">
+                <h4 className="font-extrabold text-xs sm:text-sm text-phantom-black tracking-tight">
+                  {t('terms3Title')}
                 </h4>
-                <p>
-                  É de exclusiva responsabilidade do usuário certificar-se de que o endereço de
-                  destino fornecido pertence à rede blockchain exata selecionada para a conversão. O
-                  envio para endereços incorretos, redes incompatíveis ou a omissão de campos
-                  obrigatórios (como Memo ou Destination Tag em redes como XRP, TON, Stellar ou EOS)
-                  pode resultar na perda permanente e irrecuperável dos ativos.
+                <p className="text-xs leading-relaxed text-phantom-muted dark:text-neutral-300">
+                  {t('terms3Text')}
                 </p>
-              </section>
+              </div>
 
-              <section className="space-y-1.5 pb-4 border-b border-phantom-border/40">
-                <h4 className="font-extrabold text-sm sm:text-base text-phantom-black">
-                  4. Modalidades de Execução: Taxa Fixa vs. Variável
+              <div className="p-4 rounded-2xl bg-black/[0.025] dark:bg-white/[0.035] border border-black/[0.04] dark:border-white/[0.06] space-y-1.5 transition-colors">
+                <h4 className="font-extrabold text-xs sm:text-sm text-phantom-black tracking-tight">
+                  {t('terms4Title')}
                 </h4>
-                <p>
-                  <strong>Taxa Fixa:</strong> Garante o valor exato a receber por 15 minutos,
-                  exigindo o depósito da quantidade exata estipulada dentro do prazo da cotação.
+                <p className="text-xs leading-relaxed text-phantom-muted dark:text-neutral-300">
+                  {t('terms4Text')}
                 </p>
-                <p>
-                  <strong>Taxa Variável:</strong> O swap é liquidado pelo melhor preço de mercado no
-                  instante exato da confirmação do bloco na rede, permitindo flexibilidade de valores
-                  entre o mínimo e o máximo estipulados.
-                </p>
-              </section>
+              </div>
 
-              <section className="space-y-1.5">
-                <h4 className="font-extrabold text-sm sm:text-base text-phantom-black">
-                  5. Riscos de Mercado e Redes
+              <div className="p-4 rounded-2xl bg-black/[0.025] dark:bg-white/[0.035] border border-black/[0.04] dark:border-white/[0.06] space-y-1.5 transition-colors">
+                <h4 className="font-extrabold text-xs sm:text-sm text-phantom-black tracking-tight">
+                  {t('terms5Title')}
                 </h4>
-                <p>
-                  O mercado de criptoativos é sujeito a alta volatilidade e flutuações repentinas. A
-                  Phantom Swap não se responsabiliza por atrasos causados por congestionamentos em
-                  redes públicas de blockchain ou forks de protocolos.
+                <p className="text-xs leading-relaxed text-phantom-muted dark:text-neutral-300">
+                  {t('terms5Text')}
                 </p>
-              </section>
+              </div>
             </>
           ) : (
             <>
-              <section className="space-y-1.5 pb-4 border-b border-phantom-border/40">
-                <h4 className="font-extrabold text-sm sm:text-base text-phantom-black">
-                  1. Compromisso com a Privacidade e Anonimato
+              <div className="p-4 rounded-2xl bg-black/[0.025] dark:bg-white/[0.035] border border-black/[0.04] dark:border-white/[0.06] space-y-1.5 transition-colors">
+                <h4 className="font-extrabold text-xs sm:text-sm text-phantom-black tracking-tight">
+                  {t('privacy1Title')}
                 </h4>
-                <p>
-                  A <strong>Phantom Swap</strong> foi desenhada sob os princípios fundamentais da
-                  Web3: liberdade financeira e privacidade irrestrita. Não exigimos criação de
-                  contas, senhas, e-mails, números de telefone ou verificações KYC (Know Your
-                  Customer) para a realização de trocas de criptomoedas.
+                <p className="text-xs leading-relaxed text-phantom-muted dark:text-neutral-300">
+                  {t('privacy1Text')}
                 </p>
-              </section>
+              </div>
 
-              <section className="space-y-1.5 pb-4 border-b border-phantom-border/40">
-                <h4 className="font-extrabold text-sm sm:text-base text-phantom-black">
-                  2. Armazenamento Local no Dispositivo (Sem Banco de Dados Central)
+              <div className="p-4 rounded-2xl bg-black/[0.025] dark:bg-white/[0.035] border border-black/[0.04] dark:border-white/[0.06] space-y-1.5 transition-colors">
+                <h4 className="font-extrabold text-xs sm:text-sm text-phantom-black tracking-tight">
+                  {t('privacy2Title')}
                 </h4>
-                <p>
-                  Para preservar integralmente o seu sigilo, nosso sistema não mantém banco de dados
-                  central com suas informações ou histórico de trocas. O registro visível na aba
-                  "Minhas Trocas" e as configurações ficam armazenados exclusivamente na memória
-                  local (<em>LocalStorage</em>) do seu próprio navegador. Você pode apagá-los a
-                  qualquer instante com um clique na aba de Ajustes.
+                <p className="text-xs leading-relaxed text-phantom-muted dark:text-neutral-300">
+                  {t('privacy2Text')}
                 </p>
-              </section>
+              </div>
 
-              <section className="space-y-1.5 pb-4 border-b border-phantom-border/40">
-                <h4 className="font-extrabold text-sm sm:text-base text-phantom-black">
-                  3. Transparência na Blockchain
+              <div className="p-4 rounded-2xl bg-black/[0.025] dark:bg-white/[0.035] border border-black/[0.04] dark:border-white/[0.06] space-y-1.5 transition-colors">
+                <h4 className="font-extrabold text-xs sm:text-sm text-phantom-black tracking-tight">
+                  {t('privacy3Title')}
                 </h4>
-                <p>
-                  Todas as transferências realizadas ocorrem em redes públicas de blockchain. Os
-                  registros de hashes, blocos e valores são públicos e descentralizados por
-                  definição dos protocolos de consenso (Bitcoin, Ethereum, Solana, etc.).
+                <p className="text-xs leading-relaxed text-phantom-muted dark:text-neutral-300">
+                  {t('privacy3Text')}
                 </p>
-              </section>
+              </div>
 
-              <section className="space-y-1.5">
-                <h4 className="font-extrabold text-sm sm:text-base text-phantom-black">
-                  4. Ausência de Rastreamento Invasivo
+              <div className="p-4 rounded-2xl bg-black/[0.025] dark:bg-white/[0.035] border border-black/[0.04] dark:border-white/[0.06] space-y-1.5 transition-colors">
+                <h4 className="font-extrabold text-xs sm:text-sm text-phantom-black tracking-tight">
+                  {t('privacy4Title')}
                 </h4>
-                <p>
-                  Não utilizamos ferramentas de rastreamento invasivo, cookies de terceiros ou venda
-                  de dados. Nosso modelo de sustentabilidade é baseado unicamente nas taxas de
-                  roteamento de liquidez descentralizada.
+                <p className="text-xs leading-relaxed text-phantom-muted dark:text-neutral-300">
+                  {t('privacy4Text')}
                 </p>
-              </section>
+              </div>
             </>
           )}
         </div>
 
-        {/* Footer fixo com botão de fechar */}
-        <div className="px-6 py-4 border-t border-phantom-border/80 bg-phantom-bg/60 backdrop-blur-md flex items-center justify-between shrink-0">
+        {/* Footer com cápsula de confirmação estilo Apple */}
+        <div className="px-5 sm:px-6 py-3.5 border-t border-black/5 dark:border-white/5 flex items-center justify-between shrink-0">
           <span className="text-[11px] text-phantom-muted hidden sm:inline-block">
-            Phantom Swap • Câmbio Descentralizado
+            {t('decentralizedSwapBadge')}
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="w-full sm:w-auto ios-glass-button-primary text-white font-extrabold text-xs sm:text-sm px-6 py-2.5 rounded-full flex items-center justify-center gap-1.5 active:scale-95"
+            className="w-full sm:w-auto ios-glass-button-primary text-white font-extrabold text-xs sm:text-sm px-6 py-2.5 rounded-full flex items-center justify-center gap-1.5 active:scale-95 shadow-sm"
           >
-            <Check className="w-4 h-4 text-phantom-gold" />
-            <span>Entendido & Concordo</span>
+            <Check className="w-4 h-4 text-phantom-gold" strokeWidth={2.5} />
+            <span>{t('understood')}</span>
           </button>
         </div>
       </div>

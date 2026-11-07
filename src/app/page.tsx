@@ -569,7 +569,7 @@ export default function SwapPage() {
           type="text"
           value={settleAddress}
           onChange={(e) => setSettleAddress(e.target.value)}
-          placeholder={`Cole seu endereço de carteira ${settleNetwork}...`}
+          placeholder={`${t('pasteWalletAddress')} ${settleNetwork}...`}
           className="w-full bg-phantom-inset border border-phantom-border rounded-xl px-3.5 py-2.5 text-xs font-mono font-semibold text-phantom-black placeholder:text-phantom-muted outline-none focus:border-phantom-gold transition-colors"
         />
 
@@ -585,13 +585,13 @@ export default function SwapPage() {
           <div className="mt-2 pt-2 border-t border-phantom-border flex flex-col gap-1.5">
             <div className="flex items-center gap-1 text-[11px] font-bold text-amber-800">
               <AlertTriangle className="w-3.5 h-3.5" />
-              <span>{t('memoRequired')} ({settleNetwork})</span>
+              <span>{t('memoRequiredAlert')}</span>
             </div>
             <input
               type="text"
               value={settleMemo}
               onChange={(e) => setSettleMemo(e.target.value)}
-              placeholder="Insira o Memo / Tag de destino..."
+              placeholder={t('memoPlaceholder')}
               className="w-full bg-phantom-inset border border-phantom-border rounded-xl px-3.5 py-2 text-xs font-mono font-semibold text-phantom-black placeholder:text-phantom-muted outline-none focus:border-phantom-gold"
             />
           </div>
@@ -622,13 +622,13 @@ export default function SwapPage() {
         {showRefund && (
           <div className="mt-2.5 pt-2.5 border-t border-phantom-border flex flex-col gap-1.5 animate-fade-in">
             <p className="text-[11px] text-phantom-muted leading-relaxed">
-              Caso ocorra qualquer divergência de valor ou a cotação expire, seus fundos serão devolvidos para este endereço.
+              {t('refundDesc')}
             </p>
             <input
               type="text"
               value={refundAddress}
               onChange={(e) => setRefundAddress(e.target.value)}
-              placeholder={`Seu endereço para reembolso (${depositCoin.toUpperCase()})...`}
+              placeholder={`${t('refundPlaceholder')} (${depositCoin.toUpperCase()})...`}
               className="w-full bg-phantom-inset border border-phantom-border rounded-xl px-3.5 py-2 text-xs font-mono font-semibold text-phantom-black placeholder:text-phantom-muted outline-none focus:border-phantom-gold"
             />
           </div>
@@ -669,7 +669,7 @@ export default function SwapPage() {
         </button>
 
         <p className="text-center text-[10px] text-phantom-muted">
-          Swaps descentralizados e não-custodiais executados diretamente na blockchain.
+          {t('swapTagline')}
         </p>
       </div>
 

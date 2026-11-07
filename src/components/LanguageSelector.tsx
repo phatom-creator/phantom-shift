@@ -60,7 +60,7 @@ export function LanguageSelector() {
         <span className="tracking-wide uppercase font-bold text-[11px]">{shortCode}</span>
       </button>
 
-      {/* Dropdown com Física de Mola Framer Motion */}
+      {/* Dropdown com Física de Mola Framer Motion e Vidro Fosco Apple */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -68,10 +68,10 @@ export function LanguageSelector() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: -4 }}
             transition={{ type: 'spring', stiffness: 500, damping: 32 }}
-            className="absolute right-0 mt-2 w-48 rounded-2xl ios-glass-card shadow-2xl p-1.5 border border-phantom-border/60 z-50 backdrop-blur-2xl overflow-hidden focus:outline-none"
+            className="absolute right-0 mt-2 w-52 rounded-2xl ios-glass-menu p-1.5 z-50 overflow-hidden focus:outline-none"
           >
-            <div className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider text-phantom-muted/80 border-b border-phantom-border/30 mb-1">
-              {currentLanguageInfo.name === 'Português' ? 'Idioma' : 'Language'}
+            <div className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-phantom-muted/80 border-b border-black/5 dark:border-white/10 mb-1 flex items-center justify-between">
+              <span>{currentLanguageInfo.name === 'Português' ? 'Idioma' : 'Language'}</span>
             </div>
 
             <div className="flex flex-col gap-0.5">
