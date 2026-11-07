@@ -18,7 +18,7 @@ export function Header() {
               Phantom
             </span>
             <span className="font-brand font-bold text-[20px] text-phantom-gold ml-1">
-              Shift
+              Swap
             </span>
           </div>
         </Link>

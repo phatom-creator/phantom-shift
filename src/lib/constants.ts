@@ -1,5 +1,5 @@
 export const APP_CONFIG = {
-  name: 'Phantom Shift',
+  name: 'Phantom Swap',
   version: '2.5.0',
   description: 'Câmbio Cripto Rápido, Descentralizado & Sem Custódia',
   defaultCommissionRate: process.env.COMMISSION_RATE || '0.02', // 2% por padrão

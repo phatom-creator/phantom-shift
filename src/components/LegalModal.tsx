@@ -70,7 +70,7 @@ export function LegalModal({ type, onClose }: LegalModalProps) {
                 {type === 'terms' ? 'Termos de Uso' : 'Política de Privacidade'}
               </h3>
               <p className="text-[11px] sm:text-xs text-phantom-muted">
-                Phantom Shift • Protocolo Descentralizado
+                Phantom Swap • Protocolo Descentralizado
               </p>
             </div>
           </div>
@@ -94,7 +94,7 @@ export function LegalModal({ type, onClose }: LegalModalProps) {
                   1. Natureza Não-Custodial do Serviço
                 </h4>
                 <p>
-                  A <strong>Phantom Shift</strong> opera exclusivamente como uma interface
+                  A <strong>Phantom Swap</strong> opera exclusivamente como uma interface
                   descentralizada e automatizada de roteamento de câmbio de criptoativos. Não
                   custodiamos, retemos ou temos acesso às suas chaves privadas, carteiras ou
                   criptomoedas em nenhum momento da transação. Todas as operações são liquidadas
@@ -147,7 +147,7 @@ export function LegalModal({ type, onClose }: LegalModalProps) {
                 </h4>
                 <p>
                   O mercado de criptoativos é sujeito a alta volatilidade e flutuações repentinas. A
-                  Phantom Shift não se responsabiliza por atrasos causados por congestionamentos em
+                  Phantom Swap não se responsabiliza por atrasos causados por congestionamentos em
                   redes públicas de blockchain ou forks de protocolos.
                 </p>
               </section>
@@ -159,7 +159,7 @@ export function LegalModal({ type, onClose }: LegalModalProps) {
                   1. Compromisso com a Privacidade e Anonimato
                 </h4>
                 <p>
-                  A <strong>Phantom Shift</strong> foi desenhada sob os princípios fundamentais da
+                  A <strong>Phantom Swap</strong> foi desenhada sob os princípios fundamentais da
                   Web3: liberdade financeira e privacidade irrestrita. Não exigimos criação de
                   contas, senhas, e-mails, números de telefone ou verificações KYC (Know Your
                   Customer) para a realização de trocas de criptomoedas.
@@ -207,7 +207,7 @@ export function LegalModal({ type, onClose }: LegalModalProps) {
         {/* Footer fixo com botão de fechar */}
         <div className="px-6 py-4 border-t border-phantom-border/80 bg-phantom-bg/60 backdrop-blur-md flex items-center justify-between shrink-0">
           <span className="text-[11px] text-phantom-muted hidden sm:inline-block">
-            Phantom Shift • Câmbio Descentralizado
+            Phantom Swap • Câmbio Descentralizado
           </span>
           <button
             type="button"

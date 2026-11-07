@@ -26,7 +26,7 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: 'Phantom Shift - Câmbio Cripto Rápido & Sem Custódia',
+  title: 'Phantom Swap - Câmbio Cripto Rápido & Sem Custódia',
   description:
     'Trocas instantâneas de criptomoedas sem custódia. Mais de 200 moedas suportadas com liquidação direta em carteira.',
   manifest: '/manifest.json',
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'Phantom Shift',
+    title: 'Phantom Swap',
   },
 };
 
