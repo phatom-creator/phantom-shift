@@ -1,0 +1,166 @@
+@page "/coins"
+@inject ISideShiftService SideShift
+@inject NavigationManager Nav
+
+<div style="padding-top: 14px; display: flex; flex-direction: column; gap: 16px;">
+
+    <!-- Header -->
+    <div style="display: flex; flex-direction: column; gap: 4px;">
+        <h2 style="font-size: 22px; font-weight: 800; color: var(--color-5); letter-spacing: -0.02em;">
+            Mercado & Ativos Suportados
+        </h2>
+        <p style="font-size: 13px; color: var(--text-muted);">
+            Mais de 200 criptomoedas com liquidação direta em carteira
+        </p>
+    </div>
+
+    <!-- Search Input -->
+    <div style="position: relative;">
+        <svg style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #8C8880;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text"
+               value="@SearchQuery"
+               @oninput="OnSearchChanged"
+               placeholder="Buscar ativo por ticker ou nome (ex: BTC, ETH, SOL)..."
+               style="width: 100%; background: var(--surface-white); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 14px 16px 14px 44px; font-size: 14px; font-weight: 600; color: var(--color-5); outline: none; box-shadow: var(--shadow-sm);" />
+    </div>
+
+    <!-- Network Filter Chips -->
+    <div style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none;">
+        @foreach (var f in FilterOptions)
+        {
+            var isSel = SelectedFilter == f.Key;
+            <button type="button"
+                    @onclick="() => SelectedFilter = f.Key"
+                    style="flex-shrink: 0; background: @(isSel ? "var(--color-5)" : "var(--surface-white)"); color: @(isSel ? "#FFFFFF" : "var(--color-4)"); border: 1px solid @(isSel ? "var(--color-5)" : "var(--border-subtle)"); padding: 7px 14px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 700; cursor: pointer;">
+                @f.Value
+            </button>
+        }
+    </div>
+
+    @if (IsLoading)
+    {
+        <div class="luxury-card" style="text-align: center; padding: 48px 20px;">
+            <div class="app-loading-spinner" style="margin: 0 auto 16px auto;"></div>
+            <div style="font-weight: 700; color: var(--color-5);">Sincronizando ativos com a SideShift...</div>
+        </div>
+    }
+    else
+    {
+        <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); display: flex; justify-content: space-between;">
+            <span>LISTAGEM DE ATIVOS</span>
+            <span>@FilteredCoins.Count() DISPONÍVEIS</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+            @foreach (var coin in FilteredCoins)
+            {
+                var primaryNet = coin.Networks.FirstOrDefault() ?? "mainnet";
+                <div class="luxury-card" style="padding: 14px 18px; display: flex; align-items: center; justify-content: space-between;">
+                    <div style="display: flex; align-items: center; gap: 14px;">
+                        <img src="@AppConstants.GetCoinIconUrl(coin.Coin, primaryNet)"
+                             alt="@coin.Coin"
+                             style="width: 40px; height: 40px; border-radius: 50%; object-fit: contain; background: #FAF7F2; padding: 3px; border: 1px solid var(--border-subtle);"
+                             onerror="this.src='favicon.png'" />
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                <span style="font-size: 16px; font-weight: 800; color: var(--color-5);">
+                                    @coin.Coin.ToUpperInvariant()
+                                </span>
+                                @if (coin.HasMemo)
+                                {
+                                    <span class="badge-pending" style="font-size: 9px; padding: 1px 6px;">Tag/Memo</span>
+                                }
+                            </div>
+                            <div style="font-size: 12px; color: var(--text-muted); max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                @coin.Name
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px;">
+                        <button type="button"
+                                @onclick="() => StartSwapWithCoin(coin.Coin)"
+                                class="btn-phantom-primary"
+                                style="padding: 8px 16px; font-size: 12px; border-radius: var(--radius-pill); width: auto;">
+                            Trocar
+                        </button>
+                        <span style="font-size: 10px; color: var(--text-muted);">
+                            @coin.Networks.Count @(coin.Networks.Count > 1 ? "redes" : "rede")
+                        </span>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+</div>
+
+@code {
+    private List<CoinDto> AllCoins { get; set; } = [];
+    private bool IsLoading { get; set; } = true;
+    private string SearchQuery { get; set; } = string.Empty;
+    private string SelectedFilter { get; set; } = "all";
+
+    private readonly Dictionary<string, string> FilterOptions = new()
+    {
+        { "all", "Todos" },
+        { "solana", "Solana" },
+        { "ethereum", "Ethereum" },
+        { "mainnet", "Nativas" },
+        { "arbitrum", "Arbitrum" },
+        { "polygon", "Polygon" },
+        { "bsc", "BNB Chain" }
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            AllCoins = await SideShift.GetCoinsAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erro ao listar moedas: {ex.Message}");
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private IEnumerable<CoinDto> FilteredCoins
+    {
+        get
+        {
+            var res = AllCoins.AsEnumerable();
+
+            if (!string.IsNullOrWhiteSpace(SearchQuery))
+            {
+                var q = SearchQuery.Trim().ToLowerInvariant();
+                res = res.Where(c => c.Coin.ToLowerInvariant().Contains(q) || c.Name.ToLowerInvariant().Contains(q));
+            }
+
+            if (SelectedFilter != "all")
+            {
+                res = res.Where(c => c.Networks.Any(n => n.Equals(SelectedFilter, StringComparison.OrdinalIgnoreCase)));
+            }
+
+            return res.OrderBy(c => c.Coin.Length).ThenBy(c => c.Coin);
+        }
+    }
+
+    private void OnSearchChanged(ChangeEventArgs e)
+    {
+        SearchQuery = e.Value?.ToString() ?? string.Empty;
+    }
+
+    private void StartSwapWithCoin(string coinTicker)
+    {
+        // Navega para a tela de swap
+        Nav.NavigateTo("");
+    }
+}
+

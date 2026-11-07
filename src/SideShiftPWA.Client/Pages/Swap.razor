@@ -1,0 +1,630 @@
+@page "/"
+@inject ISideShiftService SideShift
+@inject ILocalStorageService Storage
+@inject IClipboardService Clipboard
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<div style="padding-top: 14px; display: flex; flex-direction: column; gap: 16px;">
+
+    <!-- Mode Selector: Taxa Fixa vs Taxa Variável -->
+    <div style="background: var(--surface-inset); border: 1px solid var(--border-subtle); padding: 4px; border-radius: var(--radius-pill); display: grid; grid-template-columns: 1fr 1fr; gap: 4px;">
+        <button type="button"
+                @onclick="() => SetRateMode(true)"
+                style="border: none; border-radius: var(--radius-pill); padding: 10px 14px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; background: @(IsFixedRate ? "var(--color-5)" : "transparent"); color: @(IsFixedRate ? "#FFFFFF" : "var(--color-4)"); display: flex; align-items: center; justify-content: center; gap: 6px;">
+            <span>🔒 Taxa Fixa</span>
+            <span style="font-size: 10px; opacity: 0.75; font-weight: 500;">(15 min)</span>
+        </button>
+
+        <button type="button"
+                @onclick="() => SetRateMode(false)"
+                style="border: none; border-radius: var(--radius-pill); padding: 10px 14px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; background: @(!IsFixedRate ? "var(--color-5)" : "transparent"); color: @(!IsFixedRate ? "#FFFFFF" : "var(--color-4)"); display: flex; align-items: center; justify-content: center; gap: 6px;">
+            <span>⚡ Taxa Variável</span>
+            <span style="font-size: 10px; opacity: 0.75; font-weight: 500;">(Mercado)</span>
+        </button>
+    </div>
+
+    <!-- Swap Box Container -->
+    <div style="position: relative; display: flex; flex-direction: column; gap: 8px;">
+
+        <!-- Card: Você Envia -->
+        <div class="luxury-card" style="padding: 18px 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <span style="font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">
+                    Você Envia
+                </span>
+                @if (PairInfo != null && !string.IsNullOrEmpty(PairInfo.Min))
+                {
+                    <div style="font-size: 11px; color: var(--text-muted); display: flex; gap: 6px;">
+                        <span>Mín: <button type="button" @onclick="SetMinAmount" style="background:none; border:none; color:var(--gold-accent); font-weight:700; cursor:pointer;">@PairInfo.Min</button></span>
+                        <span>•</span>
+                        <span>Máx: <button type="button" @onclick="SetMaxAmount" style="background:none; border:none; color:var(--gold-accent); font-weight:700; cursor:pointer;">@PairInfo.Max</button></span>
+                    </div>
+                }
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                <button type="button" class="token-chip-btn" @onclick="() => OpenTokenModal(true)">
+                    <img src="@AppConstants.GetCoinIconUrl(DepositCoin, DepositNetwork)"
+                         alt="@DepositCoin"
+                         class="token-chip-img"
+                         onerror="this.src='favicon.png'" />
+                    <div style="text-align: left;">
+                        <div class="token-chip-ticker">@DepositCoin.ToUpperInvariant()</div>
+                        <div class="token-chip-network">@DepositNetwork</div>
+                    </div>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+
+                <div style="flex: 1; text-align: right;">
+                    <input type="number"
+                           step="any"
+                           class="luxury-input-field"
+                           value="@DepositAmount"
+                           @oninput="OnDepositAmountChanged"
+                           placeholder="0.0" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Center Invert Button -->
+        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 10;">
+            <button type="button"
+                    class="btn-phantom-icon"
+                    @onclick="SwapCoins"
+                    title="Inverter Moedas"
+                    style="width: 44px; height: 44px; background: #FFFFFF; box-shadow: var(--shadow-elevated); border: 2px solid var(--border-subtle);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-5)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                    <polyline points="17 14 12 9 7 14"></polyline>
+                    <line x1="12" y1="9" x2="12" y2="21"></line>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Card: Você Recebe -->
+        <div class="luxury-card" style="padding: 18px 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <span style="font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">
+                    Você Recebe (Estimado)
+                </span>
+                <span class="badge-gold">
+                    Taxa 2% inclusa
+                </span>
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                <button type="button" class="token-chip-btn" @onclick="() => OpenTokenModal(false)">
+                    <img src="@AppConstants.GetCoinIconUrl(SettleCoin, SettleNetwork)"
+                         alt="@SettleCoin"
+                         class="token-chip-img"
+                         onerror="this.src='favicon.png'" />
+                    <div style="text-align: left;">
+                        <div class="token-chip-ticker">@SettleCoin.ToUpperInvariant()</div>
+                        <div class="token-chip-network">@SettleNetwork</div>
+                    </div>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+
+                <div style="flex: 1; text-align: right;">
+                    <div style="font-size: 28px; font-weight: 800; color: var(--color-5); font-family: var(--font-main); letter-spacing: -0.02em;">
+                        @if (IsCalculatingRate)
+                        {
+                            <span style="font-size: 16px; color: var(--text-muted);">Calculando...</span>
+                        }
+                        else
+                        {
+                            @(string.IsNullOrEmpty(EstimatedSettleAmount) ? "0.0" : EstimatedSettleAmount)
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Rate Info Bar -->
+    @if (PairInfo != null && !string.IsNullOrEmpty(PairInfo.Rate))
+    {
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: var(--surface-inset); border-radius: var(--radius-md); font-size: 12px; font-weight: 600; color: var(--color-4); border: 1px solid var(--border-subtle);">
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="color: var(--gold-accent);">✦</span>
+                <span>Taxa Atual:</span>
+            </div>
+            <div style="font-family: var(--font-mono); font-weight: 700; color: var(--color-5);">
+                1 @DepositCoin.ToUpperInvariant() ≈ @FormatRate(PairInfo.Rate) @SettleCoin.ToUpperInvariant()
+            </div>
+        </div>
+    }
+
+    <!-- Recipient Settle Address Input -->
+    <div class="luxury-card" style="padding: 18px 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <label style="font-size: 13px; font-weight: 700; color: var(--color-5);">
+                    Endereço de Destino (@SettleCoin.ToUpperInvariant())
+                </label>
+                @if (!string.IsNullOrWhiteSpace(SettleAddress))
+                {
+                    var validation = AddressValidator.Validate(SettleAddress, SettleCoin, SettleNetwork);
+                    if (validation.IsValid)
+                    {
+                        <span style="font-size: 11px; color: #10B981; font-weight: 700;">✓ Válido</span>
+                    }
+                }
+            </div>
+            <button type="button"
+                    @onclick="PasteRecipientAddress"
+                    style="background: none; border: none; font-size: 12px; font-weight: 700; color: var(--gold-accent); cursor: pointer; display: flex; align-items: center; gap: 4px;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                Colar
+            </button>
+        </div>
+
+        <input type="text"
+               class="luxury-address-input"
+               @bind="SettleAddress"
+               @bind:event="oninput"
+               placeholder="Cole seu endereço de carteira @SettleNetwork..." />
+
+        @if (!string.IsNullOrWhiteSpace(SettleAddress))
+        {
+            var valResult = AddressValidator.Validate(SettleAddress, SettleCoin, SettleNetwork);
+            if (!valResult.IsValid && !string.IsNullOrEmpty(valResult.WarningMessage))
+            {
+                <div style="font-size: 11px; color: #DC2626; font-weight: 600; margin-top: 6px;">
+                    ⚠️ @valResult.WarningMessage
+                </div>
+            }
+        }
+
+        @if (RequiresSettleMemo)
+        {
+            <div style="margin-top: 10px;">
+                <label style="font-size: 12px; font-weight: 700; color: #92400E; display: block; margin-bottom: 4px;">
+                    Memo / Destination Tag (Obrigatório para esta rede)
+                </label>
+                <input type="text"
+                       class="luxury-address-input"
+                       @bind="SettleMemo"
+                       placeholder="Insira o Memo / Tag de destino..." />
+            </div>
+        }
+    </div>
+
+    <!-- Security: Refund Address (Collapsible) -->
+    <div class="luxury-card" style="padding: 14px 18px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" @onclick="() => ShowRefundField = !ShowRefundField">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 14px;">🛡️</span>
+                <span style="font-size: 13px; font-weight: 700; color: var(--color-5);">
+                    Endereço de Reembolso
+                </span>
+                <span style="font-size: 11px; color: var(--text-muted);">(Recomendado)</span>
+            </div>
+            <span style="color: var(--text-muted); font-size: 14px;">
+                @(ShowRefundField ? "▲" : "▼")
+            </span>
+        </div>
+
+        @if (ShowRefundField)
+        {
+            <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-subtle);">
+                <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
+                    Caso ocorra qualquer imprevisto ou você envie um valor fora dos limites, seus fundos serão devolvidos para este endereço.
+                </p>
+                <input type="text"
+                       class="luxury-address-input"
+                       @bind="RefundAddress"
+                       placeholder="Seu endereço para reembolso (@DepositCoin.ToUpperInvariant())..." />
+            </div>
+        }
+    </div>
+
+    <!-- Error Alert Message -->
+    @if (!string.IsNullOrEmpty(ErrorMessage))
+    {
+        <div style="background: #FEF2F2; border: 1px solid #FCA5A5; color: #991B1B; padding: 12px 16px; border-radius: var(--radius-md); font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+            <span>⚠️</span>
+            <span>@ErrorMessage</span>
+        </div>
+    }
+
+    <!-- Action Button -->
+    <div>
+        <button type="button"
+                class="btn-phantom-primary"
+                @onclick="ExecuteShiftCreation"
+                disabled="@IsSubmitting">
+            @if (IsSubmitting)
+            {
+                <div class="app-loading-spinner" style="width: 20px; height: 20px; border-width: 2px;"></div>
+                <span>Processando Swap...</span>
+            }
+            else
+            {
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="17 1 21 5 17 9"></polyline>
+                    <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                    <polyline points="7 23 3 19 7 15"></polyline>
+                    <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                </svg>
+                <span>@(IsFixedRate ? "Garantir Taxa & Trocar" : "Trocar ao Melhor Preço")</span>
+            }
+        </button>
+        <p style="text-align: center; font-size: 11px; color: var(--text-muted); margin-top: 8px;">
+            Transações não-custodiais executadas diretamente na blockchain.
+        </p>
+    </div>
+
+</div>
+
+<!-- Token Selector Modal Component -->
+<TokenSelectorModal IsOpen="@IsTokenModalOpen"
+                    Title="@(IsSelectingDepositToken ? "Enviar de qual moeda?" : "Receber qual moeda?")"
+                    Coins="@AvailableCoins"
+                    ForDeposit="@IsSelectingDepositToken"
+                    OnSelected="HandleTokenSelected"
+                    OnClose="() => IsTokenModalOpen = false" />
+
+@code {
+    private bool IsFixedRate { get; set; } = true;
+    private bool IsTokenModalOpen { get; set; } = false;
+    private bool IsSelectingDepositToken { get; set; } = true;
+    private bool IsCalculatingRate { get; set; } = false;
+    private bool IsSubmitting { get; set; } = false;
+    private bool ShowRefundField { get; set; } = false;
+
+    private string DepositCoin { get; set; } = "sol";
+    private string DepositNetwork { get; set; } = "mainnet";
+    private string DepositAmount { get; set; } = "1.5";
+
+    private string SettleCoin { get; set; } = "usdc";
+    private string SettleNetwork { get; set; } = "solana";
+    private string EstimatedSettleAmount { get; set; } = "0";
+
+    private string SettleAddress { get; set; } = string.Empty;
+    private string? SettleMemo { get; set; }
+    private string? RefundAddress { get; set; }
+    private string? ErrorMessage { get; set; }
+
+    private List<CoinDto> AvailableCoins { get; set; } = [];
+    private PairDto? PairInfo { get; set; }
+    private QuoteResponseDto? CurrentQuote { get; set; }
+
+    private bool RequiresSettleMemo =>
+        AvailableCoins.FirstOrDefault(c => c.Coin.Equals(SettleCoin, StringComparison.OrdinalIgnoreCase))?.HasMemo ?? false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCoins();
+        await RefreshPairAndEstimate();
+        await PreloadDefaultRefund();
+    }
+
+    private async Task LoadCoins()
+    {
+        try
+        {
+            AvailableCoins = await SideShift.GetCoinsAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erro ao carregar moedas: {ex.Message}");
+        }
+    }
+
+    private async Task PreloadDefaultRefund()
+    {
+        try
+        {
+            // Tenta carregar endereço de reembolso padrão de acordo com a rede/moeda
+            var savedBtc = await Storage.GetItemAsync<string>("refund_btc");
+            var savedEvm = await Storage.GetItemAsync<string>("refund_evm");
+            var savedSol = await Storage.GetItemAsync<string>("refund_sol");
+
+            if (DepositCoin.Equals("sol", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(savedSol))
+            {
+                RefundAddress = savedSol;
+            }
+            else if (DepositCoin.Equals("btc", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(savedBtc))
+            {
+                RefundAddress = savedBtc;
+            }
+            else if (!string.IsNullOrEmpty(savedEvm))
+            {
+                RefundAddress = savedEvm;
+            }
+        }
+        catch { }
+    }
+
+    private void SetRateMode(bool fixedRate)
+    {
+        IsFixedRate = fixedRate;
+        _ = RefreshPairAndEstimate();
+    }
+
+    private async Task RefreshPairAndEstimate()
+    {
+        ErrorMessage = null;
+        IsCalculatingRate = true;
+        StateHasChanged();
+
+        try
+        {
+            PairInfo = await SideShift.GetPairAsync(DepositCoin, DepositNetwork, SettleCoin, SettleNetwork);
+
+            if (PairInfo != null && decimal.TryParse(PairInfo.Rate, NumberStyles.Any, CultureInfo.InvariantCulture, out var rateVal))
+            {
+                if (decimal.TryParse(DepositAmount, NumberStyles.Any, CultureInfo.InvariantCulture, out var depVal))
+                {
+                    // Se estiver no modo fixo, tenta pegar uma cotação oficial garantida
+                    if (IsFixedRate && depVal > 0)
+                    {
+                        var quoteReq = new QuoteRequestDto
+                        {
+                            DepositCoin = DepositCoin,
+                            DepositNetwork = DepositNetwork,
+                            SettleCoin = SettleCoin,
+                            SettleNetwork = SettleNetwork,
+                            DepositAmount = depVal.ToString(CultureInfo.InvariantCulture),
+                            CommissionRate = AppConstants.CommissionRate // 2%
+                        };
+
+                        CurrentQuote = await SideShift.GetQuoteAsync(quoteReq);
+                        if (CurrentQuote != null && !string.IsNullOrEmpty(CurrentQuote.SettleAmount))
+                        {
+                            EstimatedSettleAmount = CurrentQuote.SettleAmount;
+                            IsCalculatingRate = false;
+                            StateHasChanged();
+                            return;
+                        }
+                    }
+
+                    // Estimativa via par
+                    var estimated = depVal * rateVal;
+                    EstimatedSettleAmount = estimated.ToString("0.######", CultureInfo.InvariantCulture);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erro ao calcular cotação: {ex.Message}");
+        }
+        finally
+        {
+            IsCalculatingRate = false;
+            StateHasChanged();
+        }
+    }
+
+    private void OnDepositAmountChanged(ChangeEventArgs e)
+    {
+        DepositAmount = e.Value?.ToString() ?? "0";
+        _ = RefreshPairAndEstimate();
+    }
+
+    private void SetMinAmount()
+    {
+        if (PairInfo != null && !string.IsNullOrEmpty(PairInfo.Min))
+        {
+            DepositAmount = PairInfo.Min;
+            _ = RefreshPairAndEstimate();
+        }
+    }
+
+    private void SetMaxAmount()
+    {
+        if (PairInfo != null && !string.IsNullOrEmpty(PairInfo.Max))
+        {
+            DepositAmount = PairInfo.Max;
+            _ = RefreshPairAndEstimate();
+        }
+    }
+
+    private void SwapCoins()
+    {
+        var tempCoin = DepositCoin;
+        var tempNet = DepositNetwork;
+
+        DepositCoin = SettleCoin;
+        DepositNetwork = SettleNetwork;
+
+        SettleCoin = tempCoin;
+        SettleNetwork = tempNet;
+
+        _ = RefreshPairAndEstimate();
+    }
+
+    private void OpenTokenModal(bool forDeposit)
+    {
+        IsSelectingDepositToken = forDeposit;
+        IsTokenModalOpen = true;
+    }
+
+    private void HandleTokenSelected((CoinDto Coin, string Network) selection)
+    {
+        if (IsSelectingDepositToken)
+        {
+            DepositCoin = selection.Coin.Coin;
+            DepositNetwork = selection.Network;
+        }
+        else
+        {
+            SettleCoin = selection.Coin.Coin;
+            SettleNetwork = selection.Network;
+        }
+
+        IsTokenModalOpen = false;
+        _ = RefreshPairAndEstimate();
+    }
+
+    private async Task PasteRecipientAddress()
+    {
+        var text = await Clipboard.ReadClipboardAsync();
+        if (!string.IsNullOrWhiteSpace(text))
+        {
+            SettleAddress = text.Trim();
+            await JS.InvokeVoidAsync("ShiftPWA.showToast", "Endereço colado com sucesso!");
+        }
+    }
+
+    private async Task ExecuteShiftCreation()
+    {
+        ErrorMessage = null;
+
+        if (string.IsNullOrWhiteSpace(SettleAddress))
+        {
+            ErrorMessage = "Por favor, insira o endereço de destino da sua carteira.";
+            return;
+        }
+
+        if (!decimal.TryParse(DepositAmount, NumberStyles.Any, CultureInfo.InvariantCulture, out var depAmt) || depAmt <= 0)
+        {
+            ErrorMessage = "Insira uma quantidade de depósito válida maior que zero.";
+            return;
+        }
+
+        // Validação de mínimo
+        if (PairInfo != null && decimal.TryParse(PairInfo.Min, NumberStyles.Any, CultureInfo.InvariantCulture, out var minAmt))
+        {
+            if (depAmt < minAmt)
+            {
+                ErrorMessage = $"O valor mínimo para troca é de {minAmt} {DepositCoin.ToUpperInvariant()}.";
+                return;
+            }
+        }
+
+        IsSubmitting = true;
+        StateHasChanged();
+
+        try
+        {
+            ShiftDetailsDto? createdShift = null;
+
+            if (IsFixedRate)
+            {
+                // Obter Quote oficial se ainda não tivermos
+                if (CurrentQuote == null)
+                {
+                    var qReq = new QuoteRequestDto
+                    {
+                        DepositCoin = DepositCoin,
+                        DepositNetwork = DepositNetwork,
+                        SettleCoin = SettleCoin,
+                        SettleNetwork = SettleNetwork,
+                        DepositAmount = depAmt.ToString(CultureInfo.InvariantCulture),
+                        CommissionRate = AppConstants.CommissionRate // 2%
+                    };
+                    CurrentQuote = await SideShift.GetQuoteAsync(qReq);
+                }
+
+                if (CurrentQuote == null)
+                {
+                    ErrorMessage = "Não foi possível gerar a cotação fixa no momento. Tente novamente ou use a taxa variável.";
+                    IsSubmitting = false;
+                    return;
+                }
+
+                var fixedReq = new CreateFixedShiftDto
+                {
+                    QuoteId = CurrentQuote.Id,
+                    SettleAddress = SettleAddress.Trim(),
+                    RefundAddress = string.IsNullOrWhiteSpace(RefundAddress) ? null : RefundAddress.Trim(),
+                    SettleMemo = string.IsNullOrWhiteSpace(SettleMemo) ? null : SettleMemo.Trim()
+                };
+
+                createdShift = await SideShift.CreateFixedShiftAsync(fixedReq);
+            }
+            else
+            {
+                var varReq = new CreateVariableShiftDto
+                {
+                    DepositCoin = DepositCoin,
+                    DepositNetwork = DepositNetwork,
+                    SettleCoin = SettleCoin,
+                    SettleNetwork = SettleNetwork,
+                    SettleAddress = SettleAddress.Trim(),
+                    RefundAddress = string.IsNullOrWhiteSpace(RefundAddress) ? null : RefundAddress.Trim(),
+                    SettleMemo = string.IsNullOrWhiteSpace(SettleMemo) ? null : SettleMemo.Trim(),
+                    CommissionRate = AppConstants.CommissionRate // 2%
+                };
+
+                createdShift = await SideShift.CreateVariableShiftAsync(varReq);
+            }
+
+            if (createdShift != null && !string.IsNullOrEmpty(createdShift.Id))
+            {
+                // Salvar no histórico local do usuário
+                await SaveToUserHistory(createdShift);
+
+                // Redireciona para a tela de depósito
+                Nav.NavigateTo($"deposit/{createdShift.Id}");
+            }
+            else
+            {
+                ErrorMessage = "Falha ao registrar a ordem junto à rede SideShift. Verifique o endereço e tente novamente.";
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Erro inesperado: {ex.Message}";
+        }
+        finally
+        {
+            IsSubmitting = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task SaveToUserHistory(ShiftDetailsDto shift)
+    {
+        try
+        {
+            var history = await Storage.GetItemAsync<List<UserOrderHistoryItem>>("user_shifts") ?? new List<UserOrderHistoryItem>();
+            var item = new UserOrderHistoryItem
+            {
+                ShiftId = shift.Id,
+                Type = shift.Type,
+                DepositCoin = shift.DepositCoin,
+                DepositNetwork = shift.DepositNetwork,
+                DepositAmount = shift.DepositAmount ?? DepositAmount,
+                SettleCoin = shift.SettleCoin,
+                SettleNetwork = shift.SettleNetwork,
+                SettleAmount = shift.SettleAmount ?? EstimatedSettleAmount,
+                SettleAddress = shift.SettleAddress,
+                DepositAddress = shift.DepositAddress,
+                DepositMemo = shift.DepositMemo,
+                Status = shift.Status,
+                Rate = shift.Rate,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            history.Insert(0, item);
+            await Storage.SetItemAsync("user_shifts", history);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erro ao salvar histórico local: {ex.Message}");
+        }
+    }
+
+    private static string FormatRate(string rateStr)
+    {
+        if (decimal.TryParse(rateStr, NumberStyles.Any, CultureInfo.InvariantCulture, out var rate))
+        {
+            return rate > 1 ? rate.ToString("N2", new CultureInfo("pt-BR")) : rate.ToString("0.######", CultureInfo.InvariantCulture);
+        }
+        return rateStr;
+    }
+}
+

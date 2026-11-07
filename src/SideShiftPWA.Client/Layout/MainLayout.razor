@@ -1,0 +1,101 @@
+@inherits LayoutComponentBase
+@inject NavigationManager Nav
+
+<div class="app-viewport">
+    <!-- Top Navigation Bar -->
+    <header class="top-nav">
+        <a href="" class="top-brand">
+            <div class="brand-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FAF7F2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="17 1 21 5 17 9"></polyline>
+                    <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                    <polyline points="7 23 3 19 7 15"></polyline>
+                    <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                </svg>
+            </div>
+            <div>
+                <span class="brand-title">ShiftPWA</span>
+                <span class="brand-badge" style="margin-left: 6px;">2% Fee</span>
+            </div>
+        </a>
+
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 6px; background: #FFFFFF; border: 1px solid var(--border-subtle); padding: 5px 10px; border-radius: var(--radius-pill); font-size: 11px; font-weight: 600; color: var(--color-4);">
+                <span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #10B981;"></span>
+                <span>PWA Ativo</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Frame -->
+    <main class="app-container">
+        @Body
+    </main>
+
+    <!-- Phantom Luxury Bottom Dock Bar -->
+    <div class="phantom-dock-wrapper">
+        <nav class="phantom-dock">
+            <!-- Tab 1: Swap -->
+            <NavLink href="" Match="NavLinkMatch.All" class="dock-item" ActiveClass="active">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="17 1 21 5 17 9"></polyline>
+                    <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                    <polyline points="7 23 3 19 7 15"></polyline>
+                    <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                </svg>
+                <span>Trocar</span>
+                @if (IsCurrentUrl(""))
+                {
+                    <div class="dock-indicator"></div>
+                }
+            </NavLink>
+
+            <!-- Tab 2: Coins / Mercado -->
+            <NavLink href="coins" class="dock-item" ActiveClass="active">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 6v12M8.5 9.5h7M8.5 14.5h7"></path>
+                </svg>
+                <span>Moedas</span>
+                @if (IsCurrentUrl("coins"))
+                {
+                    <div class="dock-indicator"></div>
+                }
+            </NavLink>
+
+            <!-- Tab 3: History / Atividade -->
+            <NavLink href="history" class="dock-item" ActiveClass="active">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span>Atividade</span>
+                @if (IsCurrentUrl("history"))
+                {
+                    <div class="dock-indicator"></div>
+                }
+            </NavLink>
+
+            <!-- Tab 4: Settings / Ajustes -->
+            <NavLink href="settings" class="dock-item" ActiveClass="active">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+                <span>Ajustes</span>
+                @if (IsCurrentUrl("settings"))
+                {
+                    <div class="dock-indicator"></div>
+                }
+            </NavLink>
+        </nav>
+    </div>
+</div>
+
+@code {
+    private bool IsCurrentUrl(string path)
+    {
+        var relative = Nav.ToBaseRelativePath(Nav.Uri).TrimEnd('/');
+        return relative.Equals(path.TrimEnd('/'), StringComparison.OrdinalIgnoreCase);
+    }
+}

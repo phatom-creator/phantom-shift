@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <RestoreTaskAssemblyFile>C:\Program Files\dotnet\sdk\8.0.415\NuGet.Build.Tasks.dll</RestoreTaskAssemblyFile>
+    <NuGetRestoreTargets>$(MSBuildThisFileDirectory)nuget\NuGet.targets</NuGetRestoreTargets>
+  </PropertyGroup>
+  <Import Condition="'$(IsRestoreTargetsFileLoaded)' != 'true' and Exists('$(NuGetRestoreTargets)')" Project="$(NuGetRestoreTargets)" />
+</Project>

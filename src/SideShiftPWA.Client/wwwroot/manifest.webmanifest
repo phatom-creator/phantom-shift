@@ -1,0 +1,23 @@
+{
+  "name": "ShiftPWA - Câmbio Cripto Rápido",
+  "short_name": "ShiftPWA",
+  "description": "Trocas de criptomoedas sem custódia, instantâneas e com taxa de 2%. Mais de 200 ativos suportados.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#FAF7F2",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}
