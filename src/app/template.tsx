@@ -5,13 +5,11 @@ import { motion } from 'framer-motion';
 export default function Template({ children }: { children: React.ReactNode }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8, filter: 'blur(3px)' }}
-      animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
       transition={{
-        type: 'spring',
-        stiffness: 360,
-        damping: 30,
-        mass: 0.7,
+        duration: 0.16,
+        ease: [0.22, 1, 0.36, 1], // Curva de desaceleração nativa do iOS
       }}
       className="w-full flex-1 flex flex-col"
     >

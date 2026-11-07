@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Search, X, ArrowRight } from 'lucide-react';
 import { getCoinIconUrl } from '@/lib/constants';
 import type { Coin } from '@/types';
@@ -32,9 +33,14 @@ export function TokenModal({
   onSelect,
   onClose,
 }: TokenModalProps) {
+  const [mounted, setMounted] = useState(false);
   const [search, setSearch] = useState('');
   const [selectedNetwork, setSelectedNetwork] = useState('all');
   const modalRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -76,11 +82,11 @@ export function TokenModal({
     return result.sort((a, b) => a.coin.length - b.coin.length || a.coin.localeCompare(b.coin));
   }, [coins, search, selectedNetwork]);
 
-  if (!isOpen) return null;
+  if (!mounted || !isOpen) return null;
 
-  return (
+  const modalContent = (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-md animate-fade-in overscroll-none touch-none"
+      className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-md animate-fade-in overscroll-none touch-none"
       onClick={onClose}
       onTouchMove={(e) => {
         if (e.target === e.currentTarget) {
@@ -91,7 +97,7 @@ export function TokenModal({
       <div
         ref={modalRef}
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-md bg-white/95 backdrop-blur-2xl rounded-t-3xl sm:rounded-3xl border border-white/60 shadow-elevated max-h-[85vh] flex flex-col overflow-hidden animate-slide-up overscroll-contain"
+        className="w-full sm:max-w-lg bg-white/95 backdrop-blur-2xl rounded-t-3xl sm:rounded-3xl border border-white/60 shadow-elevated max-h-[85vh] flex flex-col overflow-hidden animate-slide-up overscroll-contain"
       >
         {/* Drag handle */}
         <div className="w-10 h-1.5 bg-phantom-border rounded-full mx-auto mt-3 mb-1" />
@@ -229,6 +235,8 @@ export function TokenModal({
       </div>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 }
 
 function formatNetworkName(network: string): string {

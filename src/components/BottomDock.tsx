@@ -33,16 +33,16 @@ export function BottomDock() {
                 href={item.href}
                 className="relative flex-1 flex flex-col items-center justify-center py-2 px-1 rounded-full transition-colors select-none"
               >
-                {/* Indicador deslizante estilo Apple iOS com física de mola (Spring) */}
+                {/* Indicador deslizante estilo Apple iOS com física de mola instantânea */}
                 {isActive && (
                   <motion.div
                     layoutId="dock-active-pill"
                     className="absolute inset-0 bg-phantom-black rounded-full shadow-md z-0"
                     transition={{
                       type: 'spring',
-                      stiffness: 420,
-                      damping: 32,
-                      mass: 0.8,
+                      stiffness: 520,
+                      damping: 36,
+                      mass: 0.5,
                     }}
                   />
                 )}
@@ -50,8 +50,8 @@ export function BottomDock() {
                 {/* Conteúdo do botão com haptic bounce ao toque */}
                 <motion.div
                   className="relative z-10 flex flex-col items-center justify-center"
-                  whileTap={{ scale: 0.88 }}
-                  transition={{ duration: 0.12 }}
+                  whileTap={{ scale: 0.93 }}
+                  transition={{ duration: 0.1 }}
                 >
                   <Icon
                     className={`w-4 h-4 transition-colors duration-200 ${
