@@ -167,29 +167,20 @@ export default function SettingsPage() {
         </button>
       </div>
 
-      {/* Transparency & Commission Details */}
+      {/* Network & Protocol Status */}
       <div className="bg-white border border-phantom-border rounded-3xl p-5 shadow-sm flex flex-col gap-3 text-xs">
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-phantom-gold" />
-          <h3 className="font-extrabold text-sm text-phantom-black">Taxas & Integração</h3>
+          <h3 className="font-extrabold text-sm text-phantom-black">Status do Protocolo</h3>
         </div>
 
         <div className="flex justify-between items-center">
-          <span className="text-phantom-muted">Comissão da Plataforma:</span>
-          <span className="font-extrabold text-phantom-gold">
-            {APP_CONFIG.publicCommissionPercentage}% (Inclusa nas cotações)
-          </span>
+          <span className="text-phantom-muted">Motor de Liquidez:</span>
+          <span className="font-bold text-phantom-black">SideShift.ai V2</span>
         </div>
 
         <div className="flex justify-between items-center">
-          <span className="text-phantom-muted">Conta de Afiliado:</span>
-          <span className="font-mono font-bold text-phantom-black">
-            {APP_CONFIG.publicAffiliateId}
-          </span>
-        </div>
-
-        <div className="flex justify-between items-center">
-          <span className="text-phantom-muted">Conexão SideShift API:</span>
+          <span className="text-phantom-muted">Conexão da API:</span>
           <span className="flex items-center gap-1.5 font-bold text-emerald-700">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             Online & Operacional

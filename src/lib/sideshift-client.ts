@@ -1,5 +1,4 @@
 import { APP_CONFIG } from './constants';
-import { signSideShiftRequest } from './crypto';
 import type {
   Coin,
   Pair,
@@ -15,12 +14,7 @@ import type {
 let cachedCoins: Coin[] | null = null;
 let coinsCacheExpiry = 0;
 
-function getHeaders(
-  method: 'GET' | 'POST' | 'DELETE',
-  path: string,
-  body = '',
-  userIp?: string
-): Record<string, string> {
+function getHeaders(userIp?: string): Record<string, string> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     Accept: 'application/json',
@@ -28,17 +22,6 @@ function getHeaders(
 
   if (userIp) {
     headers['x-user-ip'] = userIp;
-  }
-
-  const secretKey = process.env.SIDESHIFT_SECRET_KEY;
-  if (secretKey && secretKey.length >= 64) {
-    const signed = signSideShiftRequest({
-      method,
-      path,
-      body,
-      secretKeyHex: secretKey,
-    });
-    Object.assign(headers, signed);
   }
 
   return headers;
@@ -53,7 +36,7 @@ export async function fetchCoins(): Promise<Coin[]> {
   const url = `${APP_CONFIG.apiBaseUrl}/coins`;
   const res = await fetch(url, {
     headers: { Accept: 'application/json' },
-    next: { revalidate: 600 }, // 10 min Next.js cache
+    next: { revalidate: 600 },
   });
 
   if (!res.ok) {
@@ -86,7 +69,7 @@ export async function fetchPair(
   const url = `${APP_CONFIG.apiBaseUrl}${path}`;
 
   const res = await fetch(url, {
-    headers: getHeaders('GET', `/api/v2${path}`, '', userIp),
+    headers: getHeaders(userIp),
     cache: 'no-store',
   });
 
@@ -115,11 +98,11 @@ export async function createQuote(
     depositAmount: req.depositAmount,
     settleAmount: req.settleAmount,
     affiliateId: APP_CONFIG.defaultAffiliateId,
-    commissionRate: APP_CONFIG.defaultCommissionRate, // 2%
+    commissionRate: APP_CONFIG.defaultCommissionRate,
   };
 
   const bodyStr = JSON.stringify(payload);
-  const headers = getHeaders('POST', `/api/v2${path}`, bodyStr, userIp);
+  const headers = getHeaders(userIp);
 
   const res = await fetch(url, {
     method: 'POST',
@@ -155,7 +138,7 @@ export async function createFixedShift(
   };
 
   const bodyStr = JSON.stringify(payload);
-  const headers = getHeaders('POST', `/api/v2${path}`, bodyStr, userIp);
+  const headers = getHeaders(userIp);
 
   const res = await fetch(url, {
     method: 'POST',
@@ -191,11 +174,11 @@ export async function createVariableShift(
     refundMemo: req.refundMemo?.trim() || undefined,
     externalId: req.externalId || undefined,
     affiliateId: APP_CONFIG.defaultAffiliateId,
-    commissionRate: APP_CONFIG.defaultCommissionRate, // 2%
+    commissionRate: APP_CONFIG.defaultCommissionRate,
   };
 
   const bodyStr = JSON.stringify(payload);
-  const headers = getHeaders('POST', `/api/v2${path}`, bodyStr, userIp);
+  const headers = getHeaders(userIp);
 
   const res = await fetch(url, {
     method: 'POST',
@@ -220,7 +203,7 @@ export async function fetchShiftDetails(
   const url = `${APP_CONFIG.apiBaseUrl}${path}`;
 
   const res = await fetch(url, {
-    headers: getHeaders('GET', `/api/v2${path}`, '', userIp),
+    headers: getHeaders(userIp),
     cache: 'no-store',
   });
 
@@ -253,7 +236,7 @@ export async function checkPermissions(userIp?: string): Promise<{ createShift: 
 
   try {
     const res = await fetch(url, {
-      headers: getHeaders('GET', `/api/v2${path}`, '', userIp),
+      headers: getHeaders(userIp),
       cache: 'no-store',
     });
 

@@ -12,14 +12,9 @@ export function Header() {
           <div className="w-9 h-9 rounded-xl bg-phantom-black text-phantom-bg flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
             <ArrowLeftRight className="w-4 h-4 text-phantom-gold" strokeWidth={2.5} />
           </div>
-          <div className="flex items-center gap-2">
-            <span className="font-extrabold text-lg tracking-tight text-phantom-black">
-              {APP_CONFIG.name}
-            </span>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-phantom-gold/20 text-phantom-charcoal border border-phantom-gold/40">
-              {APP_CONFIG.publicCommissionPercentage}% Fee
-            </span>
-          </div>
+          <span className="font-extrabold text-lg tracking-tight text-phantom-black">
+            {APP_CONFIG.name}
+          </span>
         </Link>
 
         <div className="flex items-center gap-2">

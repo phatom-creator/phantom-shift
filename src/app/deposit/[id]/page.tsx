@@ -281,13 +281,6 @@ export default function DepositPage({ params }: { params: Promise<{ id: string }
             {shift.settleAddress}
           </span>
         </div>
-
-        <div className="flex justify-between">
-          <span className="text-phantom-muted">Taxa da Plataforma:</span>
-          <span className="font-bold text-phantom-gold">
-            {APP_CONFIG.publicCommissionPercentage}% (Inclusa)
-          </span>
-        </div>
       </div>
 
       {/* Next Step Action */}

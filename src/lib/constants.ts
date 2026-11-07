@@ -1,12 +1,10 @@
 export const APP_CONFIG = {
   name: 'ShiftPWA',
-  version: '2.5.0 (Next.js)',
+  version: '2.5.0',
   description: 'Câmbio Cripto Rápido, Descentralizado & Sem Custódia',
-  defaultCommissionRate: process.env.COMMISSION_RATE || '0.02', // 2%
+  defaultCommissionRate: process.env.COMMISSION_RATE || '0.02', // 2% por padrão
   defaultAffiliateId: process.env.SIDESHIFT_AFFILIATE_ID || '3XpIPwRI7',
   apiBaseUrl: process.env.SIDESHIFT_API_BASE_URL || 'https://sideshift.ai/api/v2',
-  publicCommissionPercentage: Number(process.env.NEXT_PUBLIC_COMMISSION_PERCENTAGE || '2.0'),
-  publicAffiliateId: process.env.NEXT_PUBLIC_AFFILIATE_ID || '3XpIPwRI7',
 };
 
 export function getCoinIconUrl(coin: string, network: string): string {

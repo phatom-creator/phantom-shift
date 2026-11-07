@@ -2,7 +2,7 @@
 
 Aplicativo PWA de troca de criptomoedas (*Crypto Swaps*) sem custódia (*non-custodial*), ultra-rápido, desenvolvido em **Next.js 15 (App Router)**, **React 19**, **TypeScript** e **Tailwind CSS**, com design minimalista de alto padrão inspirado na **Phantom Wallet**.
 
-O sistema consome a infraestrutura da **SideShift.ai V2**, suporta mais de 200 criptoativos e opera com taxa de afiliado configurável diretamente via **variáveis de ambiente na Vercel**.
+O sistema consome a infraestrutura da **SideShift.ai V2**, suporta mais de 200 criptoativos e opera com taxa de comissão configurável diretamente via **variável de ambiente na Vercel**.
 
 ---
 
@@ -22,9 +22,9 @@ O sistema consome a infraestrutura da **SideShift.ai V2**, suporta mais de 200 c
 Ao contrário de arquiteturas onde as requisições partem do navegador do cliente (onde qualquer usuário pode adulterar parâmetros via DevTools):
 
 1. **Blindagem de Comissão e Afiliado:** As requisições de cotação e criação de ordens passam por Route Handlers internos protegidos (`/api/swap/quote`, `/api/swap/fixed`, `/api/swap/variable`). O servidor injeta o `SIDESHIFT_AFFILIATE_ID` e a `COMMISSION_RATE` configurados nas variáveis de ambiente seguras da Vercel. Nenhum cliente consegue burlar ou zerar a comissão.
-2. **Privacidade Total de Depósito:** Geração de QR Code 100% **local** no navegador via Canvas nativo, sem enviar os endereços de carteira dos seus usuários para APIs de terceiros.
-3. **Conformidade de Jurisdição (`x-user-ip`):** O backend extrai o IP real do usuário através do header `x-forwarded-for` e o encaminha para a SideShift.
-4. **Assinatura Ed25519 Opcional:** Suporte nativo à assinatura criptográfica offline caso configurada a chave secreta.
+2. **Zero Exposição de Chaves Privadas:** O projeto não armazena e nem precisa de chave privada. As comissões são creditadas na SideShift de forma 100% nativa através do seu `affiliateId`.
+3. **Privacidade Total de Depósito:** Geração de QR Code 100% **local** no navegador via Canvas nativo, sem enviar os endereços de carteira dos seus usuários para APIs de terceiros.
+4. **Conformidade de Jurisdição (`x-user-ip`):** O backend extrai o IP real do usuário através do header `x-forwarded-for` e o encaminha para a SideShift.
 
 ---
 
@@ -59,18 +59,11 @@ Crie um arquivo `.env.local` na raiz do projeto (ou adicione no dashboard da **V
 # ID da sua conta na SideShift (Obrigatório para receber as comissões)
 SIDESHIFT_AFFILIATE_ID=3XpIPwRI7
 
-# Taxa de Comissão (0.02 = 2%, configurável livremente de 0 a 0.02)
+# Taxa de Comissão do SaaS (0.02 = 2%, configurável livremente de 0 a 0.02 na Vercel)
 COMMISSION_RATE=0.02
-
-# Chave Secreta Ed25519 (Opcional - Usada apenas no servidor para assinaturas)
-SIDESHIFT_SECRET_KEY=97583e86e336ce6db02b39e2686e5021af37036b24ce21d6eed62154c0b2982d
 
 # URL Base da SideShift
 SIDESHIFT_API_BASE_URL=https://sideshift.ai/api/v2
-
-# Exibição Pública na Interface
-NEXT_PUBLIC_COMMISSION_PERCENTAGE=2.0
-NEXT_PUBLIC_AFFILIATE_ID=3XpIPwRI7
 ```
 
 ---
@@ -98,6 +91,6 @@ Acesse [http://localhost:3000](http://localhost:3000) no seu navegador.
 
 O projeto foi construído para deploy com **zero configuração** na Vercel:
 1. Conecte o repositório no dashboard da [Vercel](https://vercel.com).
-2. Adicione as variáveis de ambiente (`SIDESHIFT_AFFILIATE_ID`, `COMMISSION_RATE`, etc.).
+2. Adicione as variáveis de ambiente (`SIDESHIFT_AFFILIATE_ID` e `COMMISSION_RATE`).
 3. Clique em **Deploy**.
 4. Pronto! O SaaS estará ativo na CDN global Edge da Vercel com carregamento instantâneo.

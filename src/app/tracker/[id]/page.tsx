@@ -353,13 +353,6 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
             <span className="font-semibold text-phantom-charcoal">≈ ${shift.networkFeeUsd}</span>
           </div>
         )}
-
-        <div className="flex justify-between">
-          <span className="text-phantom-muted">Taxa de Serviço:</span>
-          <span className="font-bold text-phantom-gold">
-            {APP_CONFIG.publicCommissionPercentage}% (Inclusa)
-          </span>
-        </div>
       </div>
 
       {/* Action Buttons */}

@@ -429,9 +429,9 @@ export default function SwapPage() {
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-phantom-muted">
               Você Recebe (Estimado)
             </span>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-phantom-gold/20 text-phantom-charcoal border border-phantom-gold/40 flex items-center gap-1">
-              <Sparkles className="w-3 h-3 text-phantom-gold" />
-              Taxa {APP_CONFIG.publicCommissionPercentage}% inclusa
+            <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full flex items-center gap-1">
+              <Sparkles className="w-3 h-3 text-emerald-600" />
+              Melhor Cotação
             </span>
           </div>
 
