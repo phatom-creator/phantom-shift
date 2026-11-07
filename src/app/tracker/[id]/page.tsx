@@ -2,10 +2,20 @@
 
 import { useState, useEffect, use } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, RefreshCw, CheckCircle2, AlertTriangle, ExternalLink, HelpCircle, Loader2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  RefreshCw,
+  CheckCircle2,
+  AlertTriangle,
+  ExternalLink,
+  HelpCircle,
+  Loader2,
+  Check,
+  AlertCircle,
+} from 'lucide-react';
 import { showToast } from '@/components/Toast';
 import { saveStoredShift } from '@/lib/storage';
-import { APP_CONFIG, getExplorerUrl, getSupportChatUrl } from '@/lib/constants';
+import { getExplorerUrl, getSupportChatUrl } from '@/lib/constants';
 import type { ShiftDetails, ShiftStatus } from '@/types';
 
 export default function TrackerPage({ params }: { params: Promise<{ id: string }> }) {
@@ -16,7 +26,6 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  // Load shift details
   async function loadShift(showManualFeedback = false) {
     if (showManualFeedback) setIsRefreshing(true);
     try {
@@ -25,7 +34,6 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
         const data: ShiftDetails = await res.json();
         setShift(data);
 
-        // Update local history
         saveStoredShift({
           shiftId: data.id,
           type: data.type,
@@ -62,7 +70,6 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
   useEffect(() => {
     loadShift();
 
-    // Auto-polling every 5 seconds until finalized
     const pollInterval = setInterval(() => {
       if (shift && ['settled', 'refunded', 'expired'].includes(shift.status)) {
         return;
@@ -106,7 +113,7 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
   if (!shift) {
     return (
       <div className="bg-white border border-phantom-border rounded-3xl p-8 text-center shadow-sm my-6">
-        <div className="text-3xl mb-2">⚠️</div>
+        <AlertCircle className="w-8 h-8 text-red-500 mx-auto mb-2" />
         <h3 className="text-base font-extrabold text-red-700">Ordem não encontrada</h3>
         <button
           type="button"
@@ -201,7 +208,7 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
                   : 'bg-phantom-inset text-phantom-muted border border-phantom-border'
               }`}
             >
-              {currentStep > 1 ? '✓' : '1'}
+              {currentStep > 1 ? <Check className="w-3.5 h-3.5" /> : '1'}
             </div>
             <div>
               <div className="font-extrabold text-xs text-phantom-black">1. Depósito Efetuado</div>
@@ -236,7 +243,7 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
                   : 'bg-phantom-inset text-phantom-muted border border-phantom-border'
               }`}
             >
-              {currentStep > 2 ? '✓' : '2'}
+              {currentStep > 2 ? <Check className="w-3.5 h-3.5" /> : '2'}
             </div>
             <div>
               <div className="font-extrabold text-xs text-phantom-black">
@@ -264,7 +271,7 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
                   : 'bg-phantom-inset text-phantom-muted border border-phantom-border'
               }`}
             >
-              {currentStep > 3 ? '✓' : '3'}
+              {currentStep > 3 ? <Check className="w-3.5 h-3.5" /> : '3'}
             </div>
             <div>
               <div className="font-extrabold text-xs text-phantom-black">
@@ -272,7 +279,7 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
               </div>
               <div className="text-[11px] text-phantom-muted mt-0.5">
                 {currentStep > 3
-                  ? 'Conversão realizada na infraestrutura SideShift.'
+                  ? 'Conversão realizada nos pools de liquidez descentralizada.'
                   : currentStep === 3
                   ? 'Realizando troca de criptoativos...'
                   : 'Aguardando confirmações de segurança.'}
@@ -289,7 +296,7 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
                   : 'bg-phantom-inset text-phantom-muted border border-phantom-border'
               }`}
             >
-              {shift.status === 'settled' ? '✓' : '4'}
+              {shift.status === 'settled' ? <Check className="w-3.5 h-3.5" /> : '4'}
             </div>
             <div>
               <div className="font-extrabold text-xs text-phantom-black">
@@ -318,9 +325,12 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
 
       {/* Network Issue Alert if any */}
       {shift.issue && (
-        <div className="bg-red-50 border border-red-200 rounded-2xl p-3.5 text-xs text-red-800">
-          <div className="font-bold mb-1">Aviso da Rede:</div>
-          <div>{shift.issue}</div>
+        <div className="bg-red-50 border border-red-200 rounded-2xl p-3.5 text-xs text-red-800 flex items-start gap-2">
+          <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+          <div>
+            <div className="font-bold mb-0.5">Aviso da Rede:</div>
+            <div>{shift.issue}</div>
+          </div>
         </div>
       )}
 
@@ -372,7 +382,7 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
           className="w-full bg-white hover:bg-phantom-inset border border-phantom-border text-phantom-charcoal font-bold text-xs py-2.5 px-4 rounded-full flex items-center justify-center gap-1.5 transition-colors"
         >
           <HelpCircle className="w-3.5 h-3.5" />
-          <span>Precisa de Ajuda? Suporte ao Vivo 24/7</span>
+          <span>Suporte & Central de Ajuda</span>
           <ExternalLink className="w-3 h-3 opacity-60" />
         </a>
       </div>

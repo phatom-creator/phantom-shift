@@ -1,9 +1,10 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Download, Shield, Sparkles, Check, ExternalLink, ArrowLeftRight } from 'lucide-react';
+import { Download, Shield, Sparkles, Check, ArrowLeftRight, Activity, FileText, ShieldAlert } from 'lucide-react';
 import { getStoredRefunds, saveStoredRefunds } from '@/lib/storage';
 import { showToast } from '@/components/Toast';
+import { LegalModal, type LegalModalType } from '@/components/LegalModal';
 import { APP_CONFIG } from '@/lib/constants';
 
 export default function SettingsPage() {
@@ -12,6 +13,7 @@ export default function SettingsPage() {
   const [refundBtc, setRefundBtc] = useState('');
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const [isStandalone, setIsStandalone] = useState(false);
+  const [legalModalType, setLegalModalType] = useState<LegalModalType>(null);
 
   useEffect(() => {
     const saved = getStoredRefunds();
@@ -19,7 +21,6 @@ export default function SettingsPage() {
     setRefundSol(saved.sol);
     setRefundBtc(saved.btc);
 
-    // Detect standalone mode
     if (typeof window !== 'undefined') {
       const standalone =
         window.matchMedia('(display-mode: standalone)').matches ||
@@ -79,17 +80,17 @@ export default function SettingsPage() {
               <div className="font-extrabold text-sm text-phantom-black">
                 {APP_CONFIG.name} Mobile & Desktop
               </div>
-              <div className="text-xs text-phantom-muted">Instale como app nativo no celular</div>
+              <div className="text-xs text-phantom-muted">Instale como app nativo no seu dispositivo</div>
             </div>
           </div>
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-phantom-gold/20 text-phantom-charcoal border border-phantom-gold/40">
-            PWA v2.5
+          <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-phantom-gold/20 text-phantom-charcoal border border-phantom-gold/40">
+            v{APP_CONFIG.version}
           </span>
         </div>
 
         <p className="text-xs text-phantom-charcoal leading-relaxed mb-4">
-          Acesso instantâneo sem necessidade de download em lojas. Funciona offline com cache
-          otimizado e carregamento instantâneo.
+          Acesso instantâneo sem necessidade de download em lojas. Funciona com cache otimizado e
+          carregamento ultrarrápido em redes móveis.
         </p>
 
         <button
@@ -111,8 +112,8 @@ export default function SettingsPage() {
           </h3>
         </div>
         <p className="text-xs text-phantom-muted leading-relaxed">
-          Estas carteiras serão preenchidas automaticamente para garantir a devolução segura caso uma
-          cotação expire ou ocorra envio incorreto.
+          Opcional: Estas carteiras serão preenchidas automaticamente para garantir a devolução segura
+          caso uma cotação expire ou ocorra envio incorreto.
         </p>
 
         {/* EVM */}
@@ -176,46 +177,50 @@ export default function SettingsPage() {
 
         <div className="flex justify-between items-center">
           <span className="text-phantom-muted">Motor de Liquidez:</span>
-          <span className="font-bold text-phantom-black">SideShift.ai V2</span>
+          <span className="font-bold text-phantom-black">Roteador Descentralizado Multichain</span>
         </div>
 
         <div className="flex justify-between items-center">
-          <span className="text-phantom-muted">Conexão da API:</span>
+          <span className="text-phantom-muted">Conexão da Rede:</span>
           <span className="flex items-center gap-1.5 font-bold text-emerald-700">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <Activity className="w-3.5 h-3.5 text-emerald-500 animate-pulse" />
             Online & Operacional
           </span>
         </div>
       </div>
 
-      {/* About & Legal Footer */}
+      {/* About & Legal Footer with In-App Modals */}
       <div className="text-center py-3 text-[11px] text-phantom-muted flex flex-col gap-1">
-        <div>
-          {APP_CONFIG.name} • {APP_CONFIG.version}
+        <div className="font-semibold text-phantom-charcoal">
+          {APP_CONFIG.name} • Versão {APP_CONFIG.version}
         </div>
-        <div>Liquidação e infraestrutura sem custódia por SideShift.ai</div>
-        <div className="flex items-center justify-center gap-3 mt-1 font-semibold text-phantom-gold">
-          <a
-            href="https://sideshift.ai/terms"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:underline flex items-center gap-0.5"
+        <div>Protocolo Não-Custodial de Câmbio Cripto • Direto para sua Carteira</div>
+        <div className="flex items-center justify-center gap-4 mt-2 font-bold text-phantom-gold">
+          <button
+            type="button"
+            onClick={() => setLegalModalType('terms')}
+            className="hover:text-phantom-black flex items-center gap-1 transition-colors"
           >
+            <FileText className="w-3 h-3" />
             <span>Termos de Uso</span>
-            <ExternalLink className="w-2.5 h-2.5 opacity-60" />
-          </a>
+          </button>
           <span>•</span>
-          <a
-            href="https://sideshift.ai/privacy"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:underline flex items-center gap-0.5"
+          <button
+            type="button"
+            onClick={() => setLegalModalType('privacy')}
+            className="hover:text-phantom-black flex items-center gap-1 transition-colors"
           >
+            <ShieldAlert className="w-3 h-3" />
             <span>Privacidade</span>
-            <ExternalLink className="w-2.5 h-2.5 opacity-60" />
-          </a>
+          </button>
         </div>
       </div>
+
+      {/* Legal Pop-up Modal */}
+      <LegalModal
+        type={legalModalType}
+        onClose={() => setLegalModalType(null)}
+      />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowLeftRight } from 'lucide-react';
+import { ArrowLeftRight, Activity } from 'lucide-react';
 import { APP_CONFIG } from '@/lib/constants';
 
 export function Header() {
@@ -18,9 +18,9 @@ export function Header() {
         </Link>
 
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-phantom-border text-[11px] font-semibold text-phantom-charcoal shadow-sm">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>PWA Ativo</span>
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-phantom-border text-[11px] font-semibold text-phantom-charcoal shadow-sm">
+            <Activity className="w-3 h-3 text-emerald-500 animate-pulse" />
+            <span>Rede Online</span>
           </div>
         </div>
       </div>

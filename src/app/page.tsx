@@ -2,12 +2,26 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowDownUp, ShieldCheck, ChevronDown, ChevronUp, Copy, Check, Sparkles, Loader2 } from 'lucide-react';
+import {
+  ArrowDownUp,
+  ShieldCheck,
+  ChevronDown,
+  ChevronUp,
+  Copy,
+  Check,
+  Sparkles,
+  Loader2,
+  Lock,
+  Zap,
+  TrendingUp,
+  AlertCircle,
+  AlertTriangle,
+} from 'lucide-react';
 import { TokenModal } from '@/components/TokenModal';
 import { showToast } from '@/components/Toast';
 import { validateCryptoAddress } from '@/lib/validator';
 import { getStoredRefunds, saveStoredShift } from '@/lib/storage';
-import { APP_CONFIG, getCoinIconUrl } from '@/lib/constants';
+import { getCoinIconUrl } from '@/lib/constants';
 import type { Coin, Pair, QuoteResponse, ShiftDetails } from '@/types';
 
 export default function SwapPage() {
@@ -46,7 +60,8 @@ export default function SwapPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Check if settle coin requires memo
-  const requiresMemo = coins.find((c) => c.coin.toLowerCase() === settleCoin.toLowerCase())?.hasMemo || false;
+  const requiresMemo =
+    coins.find((c) => c.coin.toLowerCase() === settleCoin.toLowerCase())?.hasMemo || false;
 
   // Address validation
   const validation = settleAddress.trim()
@@ -215,7 +230,6 @@ export default function SwapPage() {
       let createdShift: ShiftDetails;
 
       if (isFixedRate) {
-        // Need quote first
         let currentQuote = quote;
         if (!currentQuote) {
           const qRes = await fetch('/api/swap/quote', {
@@ -251,7 +265,6 @@ export default function SwapPage() {
 
         createdShift = await res.json();
       } else {
-        // Variable rate
         const res = await fetch('/api/swap/variable', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -275,7 +288,6 @@ export default function SwapPage() {
       }
 
       if (createdShift && createdShift.id) {
-        // Save to user history
         saveStoredShift({
           shiftId: createdShift.id,
           type: createdShift.type,
@@ -317,7 +329,8 @@ export default function SwapPage() {
               : 'text-phantom-charcoal hover:text-phantom-black'
           }`}
         >
-          <span>🔒 Taxa Fixa</span>
+          <Lock className="w-3.5 h-3.5 text-phantom-gold" />
+          <span>Taxa Fixa</span>
           <span className="text-[10px] opacity-75 font-medium">(15 min)</span>
         </button>
 
@@ -330,7 +343,8 @@ export default function SwapPage() {
               : 'text-phantom-charcoal hover:text-phantom-black'
           }`}
         >
-          <span>⚡ Taxa Variável</span>
+          <Zap className="w-3.5 h-3.5 text-phantom-gold" />
+          <span>Taxa Variável</span>
           <span className="text-[10px] opacity-75 font-medium">(Mercado)</span>
         </button>
       </div>
@@ -480,7 +494,7 @@ export default function SwapPage() {
       {pair && (
         <div className="flex items-center justify-between px-3.5 py-2.5 bg-phantom-inset border border-phantom-border rounded-xl text-xs font-semibold text-phantom-charcoal">
           <div className="flex items-center gap-1.5">
-            <span className="text-phantom-gold">✦</span>
+            <TrendingUp className="w-3.5 h-3.5 text-phantom-gold" />
             <span>Taxa Atual:</span>
           </div>
           <div className="font-mono font-bold text-phantom-black">
@@ -521,17 +535,19 @@ export default function SwapPage() {
         />
 
         {settleAddress.trim() && !validation.isValid && validation.warningMessage && (
-          <div className="text-[11px] font-semibold text-red-600 mt-0.5">
-            ⚠️ {validation.warningMessage}
+          <div className="text-[11px] font-semibold text-red-600 flex items-center gap-1 mt-0.5">
+            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+            <span>{validation.warningMessage}</span>
           </div>
         )}
 
         {/* Memo / Destination Tag field if required */}
         {requiresMemo && (
           <div className="mt-2 pt-2 border-t border-phantom-border flex flex-col gap-1.5">
-            <label className="text-[11px] font-bold text-amber-800">
-              Memo / Destination Tag (Obrigatório para esta rede)
-            </label>
+            <div className="flex items-center gap-1 text-[11px] font-bold text-amber-800">
+              <AlertTriangle className="w-3.5 h-3.5" />
+              <span>Memo / Destination Tag (Obrigatório para esta rede)</span>
+            </div>
             <input
               type="text"
               value={settleMemo}
@@ -583,7 +599,7 @@ export default function SwapPage() {
       {/* Error Message Alert */}
       {errorMessage && (
         <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 animate-fade-in">
-          <span>⚠️</span>
+          <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
           <span>{errorMessage}</span>
         </div>
       )}
@@ -610,7 +626,7 @@ export default function SwapPage() {
         </button>
 
         <p className="text-center text-[10px] text-phantom-muted">
-          Swaps não-custodiais executados diretamente na blockchain via SideShift.ai.
+          Swaps descentralizados e não-custodiais executados diretamente na blockchain.
         </p>
       </div>
 

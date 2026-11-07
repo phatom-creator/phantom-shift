@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Trash2, Globe, Clock, Loader2 } from 'lucide-react';
+import { ArrowRight, Trash2, Globe, Clock, Loader2, RefreshCw } from 'lucide-react';
 import { getStoredShifts, clearStoredShifts } from '@/lib/storage';
 import { showToast } from '@/components/Toast';
 import { getCoinIconUrl } from '@/lib/constants';
@@ -14,29 +14,39 @@ export default function HistoryPage() {
   const [localOrders, setLocalOrders] = useState<UserOrderHistoryItem[]>([]);
   const [globalShifts, setGlobalShifts] = useState<RecentShift[]>([]);
   const [isLoadingGlobal, setIsLoadingGlobal] = useState(false);
+  const [isRefreshingGlobal, setIsRefreshingGlobal] = useState(false);
 
   useEffect(() => {
     setLocalOrders(getStoredShifts());
   }, []);
 
-  async function loadGlobalFeed() {
-    setIsLoadingGlobal(true);
+  async function loadGlobalFeed(isManual = false) {
+    if (isManual) setIsRefreshingGlobal(true);
+    else setIsLoadingGlobal(true);
+
     try {
-      const res = await fetch('/api/swap/recent');
+      // Force non-cached request
+      const res = await fetch(`/api/swap/recent?t=${Date.now()}`, {
+        cache: 'no-store',
+      });
       if (res.ok) {
         const data = await res.json();
         setGlobalShifts(data);
+        if (isManual) {
+          showToast('Feed global atualizado!', 'success');
+        }
       }
     } catch (err) {
       console.error('Erro ao buscar feed global:', err);
     } finally {
       setIsLoadingGlobal(false);
+      setIsRefreshingGlobal(false);
     }
   }
 
   function handleTabChange(tab: 'local' | 'global') {
     setActiveTab(tab);
-    if (tab === 'global' && globalShifts.length === 0) {
+    if (tab === 'global') {
       loadGlobalFeed();
     }
   }
@@ -66,6 +76,18 @@ export default function HistoryPage() {
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>Limpar</span>
+          </button>
+        )}
+
+        {activeTab === 'global' && (
+          <button
+            type="button"
+            onClick={() => loadGlobalFeed(true)}
+            disabled={isRefreshingGlobal}
+            className="flex items-center gap-1 text-xs font-bold text-phantom-charcoal hover:text-phantom-black bg-white border border-phantom-border px-3 py-1.5 rounded-full shadow-sm"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingGlobal ? 'animate-spin' : ''}`} />
+            <span>Atualizar</span>
           </button>
         )}
       </div>
@@ -103,7 +125,7 @@ export default function HistoryPage() {
       {activeTab === 'local' ? (
         localOrders.length === 0 ? (
           <div className="bg-white border border-phantom-border rounded-3xl p-8 text-center shadow-sm my-4">
-            <span className="text-3xl block mb-2">🪙</span>
+            <Clock className="w-8 h-8 text-phantom-muted mx-auto mb-2" />
             <h3 className="font-extrabold text-sm text-phantom-black">Nenhuma troca registrada</h3>
             <p className="text-xs text-phantom-muted mt-1 max-w-[280px] mx-auto">
               Suas trocas efetuadas neste dispositivo ficarão salvas com segurança aqui.

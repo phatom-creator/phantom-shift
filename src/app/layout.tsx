@@ -18,9 +18,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'ShiftPWA - Câmbio Cripto Rápido & Sem Custódia',
+  title: 'Phantom Shift - Câmbio Cripto Rápido & Sem Custódia',
   description:
-    'Trocas instantâneas de criptomoedas sem custódia com comissão de 2%. Mais de 200 moedas suportadas com liquidação direta em carteira.',
+    'Trocas instantâneas de criptomoedas sem custódia. Mais de 200 moedas suportadas com liquidação direta em carteira.',
   manifest: '/manifest.json',
   icons: {
     icon: '/favicon.png',
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'ShiftPWA',
+    title: 'Phantom Shift',
   },
 };
 

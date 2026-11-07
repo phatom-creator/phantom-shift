@@ -2,11 +2,10 @@
 
 import { useState, useEffect, use } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
-import { ArrowLeft, Copy, Clock, ExternalLink, HelpCircle, Loader2 } from 'lucide-react';
+import { ArrowLeft, Copy, Clock, ExternalLink, HelpCircle, Loader2, AlertTriangle, AlertCircle } from 'lucide-react';
 import { QrCode } from '@/components/QrCode';
 import { showToast } from '@/components/Toast';
-import { APP_CONFIG, getSupportChatUrl } from '@/lib/constants';
+import { getSupportChatUrl } from '@/lib/constants';
 import type { ShiftDetails } from '@/types';
 
 export default function DepositPage({ params }: { params: Promise<{ id: string }> }) {
@@ -29,7 +28,6 @@ export default function DepositPage({ params }: { params: Promise<{ id: string }
           if (!isMounted) return;
           setShift(data);
 
-          // Calculate remaining seconds if expiresAt exists
           if (data.expiresAt) {
             const expTime = new Date(data.expiresAt).getTime();
             const now = Date.now();
@@ -46,7 +44,6 @@ export default function DepositPage({ params }: { params: Promise<{ id: string }
 
     loadShift();
 
-    // Polling every 8 seconds if waiting
     const pollTimer = setInterval(async () => {
       try {
         const res = await fetch(`/api/swap/shift/${id}`);
@@ -70,7 +67,6 @@ export default function DepositPage({ params }: { params: Promise<{ id: string }
     };
   }, [id]);
 
-  // Countdown timer effect
   useEffect(() => {
     if (remainingSeconds <= 0) return;
     const interval = setInterval(() => {
@@ -79,7 +75,6 @@ export default function DepositPage({ params }: { params: Promise<{ id: string }
     return () => clearInterval(interval);
   }, [remainingSeconds]);
 
-  // Copy helper
   async function copyToClipboard(text: string, label: string) {
     try {
       await navigator.clipboard.writeText(text);
@@ -100,7 +95,7 @@ export default function DepositPage({ params }: { params: Promise<{ id: string }
       <div className="py-20 flex flex-col items-center justify-center text-center">
         <Loader2 className="w-8 h-8 animate-spin text-phantom-gold mb-3" />
         <h3 className="font-extrabold text-phantom-black text-base">Carregando dados da ordem...</h3>
-        <p className="text-xs text-phantom-muted mt-1">Consultando nós da SideShift...</p>
+        <p className="text-xs text-phantom-muted mt-1">Consultando nós da rede descentralizada...</p>
       </div>
     );
   }
@@ -108,7 +103,7 @@ export default function DepositPage({ params }: { params: Promise<{ id: string }
   if (!shift) {
     return (
       <div className="bg-white border border-phantom-border rounded-3xl p-8 text-center shadow-sm my-6">
-        <div className="text-3xl mb-2">⚠️</div>
+        <AlertCircle className="w-8 h-8 text-red-500 mx-auto mb-2" />
         <h3 className="text-base font-extrabold text-red-700">Ordem não encontrada</h3>
         <p className="text-xs text-phantom-muted mt-1 mb-5">
           Não conseguimos localizar os dados deste swap. Verifique o ID fornecido.
@@ -197,7 +192,7 @@ export default function DepositPage({ params }: { params: Promise<{ id: string }
 
       {/* Network Warning Alert */}
       <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-start gap-2.5">
-        <span className="text-base leading-none">⚠️</span>
+        <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
         <div className="text-xs text-amber-900 leading-relaxed">
           <strong>Atenção à rede de envio:</strong> Envie somente{' '}
           <strong>{shift.depositCoin.toUpperCase()}</strong> através da rede{' '}
@@ -301,7 +296,7 @@ export default function DepositPage({ params }: { params: Promise<{ id: string }
           className="w-full bg-white hover:bg-phantom-inset border border-phantom-border text-phantom-charcoal font-bold text-xs py-2.5 px-4 rounded-full flex items-center justify-center gap-1.5 transition-colors"
         >
           <HelpCircle className="w-3.5 h-3.5" />
-          <span>Suporte 24/7 SideShift</span>
+          <span>Suporte & Central de Ajuda</span>
           <ExternalLink className="w-3 h-3 opacity-60" />
         </a>
       </div>

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { Search, Loader2 } from 'lucide-react';
+import { Search, Loader2, X } from 'lucide-react';
 import { getCoinIconUrl } from '@/lib/constants';
 import type { Coin } from '@/types';
 
@@ -86,9 +86,9 @@ export default function CoinsPage() {
           <button
             type="button"
             onClick={() => setSearch('')}
-            className="absolute right-3 text-xs text-phantom-muted hover:text-phantom-black"
+            className="absolute right-3 text-phantom-muted hover:text-phantom-black p-1"
           >
-            ✕
+            <X className="w-3.5 h-3.5" />
           </button>
         )}
       </div>
@@ -117,7 +117,9 @@ export default function CoinsPage() {
       {isLoading ? (
         <div className="py-20 flex flex-col items-center justify-center text-center">
           <Loader2 className="w-8 h-8 animate-spin text-phantom-gold mb-3" />
-          <h3 className="font-extrabold text-phantom-black text-sm">Sincronizando ativos com a SideShift...</h3>
+          <h3 className="font-extrabold text-phantom-black text-sm">
+            Sincronizando catálogo de ativos multichain...
+          </h3>
         </div>
       ) : (
         <>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { Check, AlertCircle } from 'lucide-react';
 
 export interface ToastMessage {
   id: string;
@@ -39,10 +40,10 @@ export function ToastContainer() {
       {toasts.map((t) => (
         <div
           key={t.id}
-          className="pointer-events-auto bg-phantom-black text-phantom-bg px-5 py-3 rounded-full text-sm font-semibold shadow-elevated border border-phantom-gold/40 animate-fade-in flex items-center gap-2"
+          className="pointer-events-auto bg-phantom-black text-phantom-bg px-5 py-3 rounded-full text-xs font-semibold shadow-elevated border border-phantom-gold/40 animate-fade-in flex items-center gap-2"
         >
-          {t.type === 'success' && <span className="text-emerald-400">✓</span>}
-          {t.type === 'error' && <span className="text-red-400">⚠️</span>}
+          {t.type === 'success' && <Check className="w-4 h-4 text-emerald-400 shrink-0" />}
+          {t.type === 'error' && <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />}
           <span>{t.text}</span>
         </div>
       ))}

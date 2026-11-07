@@ -1,12 +1,14 @@
 import { NextResponse } from 'next/server';
 import { fetchRecentShifts } from '@/lib/sideshift-client';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   try {
     const shifts = await fetchRecentShifts();
     return NextResponse.json(shifts, {
       headers: {
-        'Cache-Control': 'public, s-maxage=15, stale-while-revalidate=30',
+        'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
       },
     });
   } catch (error: any) {

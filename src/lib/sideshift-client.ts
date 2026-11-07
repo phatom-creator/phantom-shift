@@ -220,7 +220,7 @@ export async function fetchRecentShifts(): Promise<RecentShift[]> {
   const url = `${APP_CONFIG.apiBaseUrl}${path}`;
 
   const res = await fetch(url, {
-    next: { revalidate: 15 },
+    cache: 'no-store',
   });
 
   if (!res.ok) {

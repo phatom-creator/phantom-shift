@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect, useRef } from 'react';
-import { Search, X } from 'lucide-react';
+import { Search, X, ArrowRight } from 'lucide-react';
 import { getCoinIconUrl } from '@/lib/constants';
 import type { Coin } from '@/types';
 
@@ -36,7 +36,6 @@ export function TokenModal({
   const [selectedNetwork, setSelectedNetwork] = useState('all');
   const modalRef = useRef<HTMLDivElement | null>(null);
 
-  // Esc key closes modal
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -110,9 +109,9 @@ export function TokenModal({
               <button
                 type="button"
                 onClick={() => setSearch('')}
-                className="absolute right-3 text-xs text-phantom-muted hover:text-phantom-black"
+                className="absolute right-3 text-phantom-muted hover:text-phantom-black p-1"
               >
-                ✕
+                <X className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
@@ -143,7 +142,7 @@ export function TokenModal({
         <div className="flex-1 overflow-y-auto px-4 py-2 space-y-2">
           {filteredCoins.length === 0 ? (
             <div className="py-12 text-center text-phantom-muted">
-              <span className="text-2xl block mb-2">🔍</span>
+              <Search className="w-8 h-8 text-phantom-muted mx-auto mb-2" />
               <p className="text-sm font-semibold">Nenhuma moeda encontrada</p>
               <p className="text-xs text-phantom-muted mt-1">Tente pesquisar outro ticker ou limpar os filtros.</p>
             </div>
@@ -162,7 +161,6 @@ export function TokenModal({
                 >
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-3">
-                      {/* Token icon */}
                       <img
                         src={getCoinIconUrl(coin.coin, primaryNet)}
                         alt={coin.coin}
@@ -202,7 +200,7 @@ export function TokenModal({
                         className="bg-phantom-inset hover:bg-phantom-black hover:text-white border border-phantom-border text-phantom-charcoal text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 transition-all"
                       >
                         <span>{formatNetworkName(net)}</span>
-                        <span className="text-[9px] opacity-70">→</span>
+                        <ArrowRight className="w-2.5 h-2.5 opacity-70" />
                       </button>
                     ))}
                   </div>
@@ -221,7 +219,7 @@ function formatNetworkName(network: string): string {
     case 'mainnet':
       return 'Nativa';
     case 'lightning':
-      return 'Lightning ⚡';
+      return 'Lightning';
     case 'bsc':
       return 'BNB Chain';
     case 'arbitrum':
