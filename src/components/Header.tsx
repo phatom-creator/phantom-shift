@@ -3,10 +3,14 @@
 import Link from 'next/link';
 import { Activity } from 'lucide-react';
 import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler';
+import { LanguageSelector } from '@/components/LanguageSelector';
+import { useLanguage } from '@/context/LanguageContext';
 
 export function Header() {
+  const { t } = useLanguage();
+
   return (
-    <header className="sticky top-0 z-40 w-full bg-phantom-bg/80 backdrop-blur-xl border-b border-phantom-border/60 px-4 py-2.5">
+    <header className="sticky top-0 z-40 w-full bg-phantom-bg/75 dark:bg-[#0C0C0E]/75 backdrop-blur-2xl px-4 py-2.5 transition-[background-color,backdrop-filter]">
       <div className="max-w-[480px] mx-auto flex items-center justify-between">
         <Link
           href="/"
@@ -58,11 +62,15 @@ export function Header() {
           </div>
         </Link>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <LanguageSelector />
           <AnimatedThemeToggler className="w-8 h-8 rounded-full ios-glass-pill shadow-sm hover:scale-105 active:scale-90 transition-transform" />
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full ios-glass-pill text-[11px] font-semibold text-phantom-charcoal">
+          <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full ios-glass-pill text-[11px] font-semibold text-phantom-charcoal">
             <Activity className="w-3 h-3 text-emerald-500 animate-pulse" />
-            <span>Rede Online</span>
+            <span>{t('networkOnline')}</span>
+          </div>
+          <div className="flex sm:hidden items-center p-1.5 rounded-full ios-glass-pill text-phantom-charcoal" title={t('networkOnline')}>
+            <Activity className="w-3 h-3 text-emerald-500 animate-pulse" />
           </div>
         </div>
       </div>

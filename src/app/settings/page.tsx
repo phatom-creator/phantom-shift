@@ -17,6 +17,7 @@ import {
   Laptop,
 } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { clearStoredShifts } from '@/lib/storage';
 import { showToast } from '@/components/Toast';
 import { LegalModal, type LegalModalType } from '@/components/LegalModal';
@@ -24,6 +25,7 @@ import { APP_CONFIG } from '@/lib/constants';
 
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
+  const { t } = useLanguage();
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const [isStandalone, setIsStandalone] = useState(false);
   const [legalModalType, setLegalModalType] = useState<LegalModalType>(null);
@@ -73,9 +75,9 @@ export default function SettingsPage() {
     <div className="flex flex-col gap-4 py-2 animate-fade-in">
       {/* Header */}
       <div>
-        <h2 className="text-xl font-extrabold text-phantom-black tracking-tight">Ajustes & Sistema</h2>
+        <h2 className="text-xl font-extrabold text-phantom-black tracking-tight">{t('settingsTitle')}</h2>
         <p className="text-xs text-phantom-muted mt-0.5">
-          Preferências da plataforma, instalação de app e dados locais
+          {t('settingsSubtitle')}
         </p>
       </div>
 
@@ -90,7 +92,7 @@ export default function SettingsPage() {
               <div className="font-extrabold text-sm text-phantom-black">
                 {APP_CONFIG.name} Mobile & Desktop
               </div>
-              <div className="text-xs text-phantom-muted">Instale como app nativo no seu dispositivo</div>
+              <div className="text-xs text-phantom-muted">{t('pwaSubtitle')}</div>
             </div>
           </div>
           <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-phantom-gold/15 text-phantom-gold border border-phantom-gold/30">
@@ -99,8 +101,7 @@ export default function SettingsPage() {
         </div>
 
         <p className="text-xs text-phantom-charcoal dark:text-neutral-300 leading-relaxed mb-4">
-          Acesso instantâneo com atalho dedicado. Desenvolvido com arquitetura PWA otimizada para
-          experiência fluida como aplicativo nativo em iOS e Android.
+          {t('pwaDesc')}
         </p>
 
         <button
@@ -109,7 +110,7 @@ export default function SettingsPage() {
           className="w-full ios-glass-button-primary text-white font-extrabold text-xs py-3.5 px-4 rounded-full flex items-center justify-center gap-2 active:scale-98 transition-all"
         >
           <Download className="w-4 h-4 text-phantom-gold" />
-          <span>{isStandalone ? 'Aplicativo Já Instalado' : 'Instalar Aplicativo PWA'}</span>
+          <span>{isStandalone ? t('alreadyInstalled') : t('installApp')}</span>
         </button>
       </div>
 
@@ -117,10 +118,10 @@ export default function SettingsPage() {
       <div className="bg-white border border-phantom-border rounded-3xl p-5 shadow-sm flex flex-col gap-3 text-xs">
         <div className="flex items-center gap-2">
           <Palette className="w-4 h-4 text-phantom-gold" />
-          <h3 className="font-extrabold text-sm text-phantom-black">Aparência & Tema</h3>
+          <h3 className="font-extrabold text-sm text-phantom-black">{t('appearanceTitle')}</h3>
         </div>
         <p className="text-xs text-phantom-muted leading-relaxed">
-          Alterne entre a estética clara de alto luxo ou o modo escuro profundo estilo Apple Obsidian.
+          {t('appearanceSubtitle')}
         </p>
 
         <div className="ios-glass-pill p-1 rounded-full grid grid-cols-3 gap-1 mt-1 relative">
@@ -138,7 +139,7 @@ export default function SettingsPage() {
             )}
             <span className={`relative z-10 flex items-center justify-center gap-1.5 ${theme === 'light' ? 'text-white' : 'text-phantom-charcoal hover:text-phantom-black'}`}>
               <SunMedium className="w-3.5 h-3.5 text-amber-500" />
-              <span>Claro</span>
+              <span>{t('light')}</span>
             </span>
           </button>
 
@@ -156,7 +157,7 @@ export default function SettingsPage() {
             )}
             <span className={`relative z-10 flex items-center justify-center gap-1.5 ${theme === 'dark' ? 'text-white' : 'text-phantom-charcoal hover:text-phantom-black'}`}>
               <Moon className="w-3.5 h-3.5 text-amber-400" />
-              <span>Escuro</span>
+              <span>{t('dark')}</span>
             </span>
           </button>
 
@@ -174,7 +175,7 @@ export default function SettingsPage() {
             )}
             <span className={`relative z-10 flex items-center justify-center gap-1.5 ${theme === 'system' ? 'text-white' : 'text-phantom-charcoal hover:text-phantom-black'}`}>
               <Laptop className="w-3.5 h-3.5 text-phantom-muted" />
-              <span>Sistema</span>
+              <span>{t('system')}</span>
             </span>
           </button>
         </div>
@@ -185,11 +186,11 @@ export default function SettingsPage() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-phantom-gold" />
-            <h3 className="font-extrabold text-sm text-phantom-black">Privacidade & Armazenamento</h3>
+            <h3 className="font-extrabold text-sm text-phantom-black">{t('privacyTitle')}</h3>
           </div>
         </div>
         <p className="text-xs text-phantom-muted leading-relaxed">
-          O {APP_CONFIG.name} não armazena dados em servidores externos nem vincula contas. Todos os registros residem unicamente na memória local do seu navegador.
+          {t('privacySubtitle')}
         </p>
         <button
           type="button"
@@ -197,7 +198,7 @@ export default function SettingsPage() {
           className="ios-glass-button-secondary text-phantom-charcoal font-bold text-xs py-2.5 px-4 rounded-full flex items-center justify-center gap-2 mt-1 hover:text-red-600 transition-colors"
         >
           <Trash2 className="w-3.5 h-3.5 text-phantom-muted" />
-          <span>Limpar Histórico Local do Navegador</span>
+          <span>{t('clearLocalData')}</span>
         </button>
       </div>
 
@@ -205,19 +206,19 @@ export default function SettingsPage() {
       <div className="bg-white border border-phantom-border rounded-3xl p-5 shadow-sm flex flex-col gap-3 text-xs">
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-phantom-gold" />
-          <h3 className="font-extrabold text-sm text-phantom-black">Status do Protocolo</h3>
+          <h3 className="font-extrabold text-sm text-phantom-black">{t('protocolStatus')}</h3>
         </div>
 
         <div className="flex justify-between items-center">
-          <span className="text-phantom-muted">Motor de Liquidez:</span>
-          <span className="font-bold text-phantom-black">Roteador Descentralizado Multichain</span>
+          <span className="text-phantom-muted">{t('liquidityEngine')}</span>
+          <span className="font-bold text-phantom-black">{t('decentralizedRouter')}</span>
         </div>
 
         <div className="flex justify-between items-center">
-          <span className="text-phantom-muted">Conexão da Rede:</span>
+          <span className="text-phantom-muted">{t('networkConnection')}</span>
           <span className="flex items-center gap-1.5 font-bold text-emerald-700">
             <Activity className="w-3.5 h-3.5 text-emerald-500 animate-pulse" />
-            Online & Operacional
+            {t('onlineOperational')}
           </span>
         </div>
       </div>
@@ -235,7 +236,7 @@ export default function SettingsPage() {
             className="hover:text-phantom-black flex items-center gap-1 transition-colors active:scale-95"
           >
             <FileText className="w-3 h-3" />
-            <span>Termos de Uso</span>
+            <span>{t('termsOfUse')}</span>
           </button>
           <span>•</span>
           <button
@@ -244,7 +245,7 @@ export default function SettingsPage() {
             className="hover:text-phantom-black flex items-center gap-1 transition-colors active:scale-95"
           >
             <ShieldAlert className="w-3 h-3" />
-            <span>Privacidade</span>
+            <span>{t('privacy')}</span>
           </button>
         </div>
       </div>

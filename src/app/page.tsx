@@ -22,10 +22,12 @@ import { showToast } from '@/components/Toast';
 import { validateCryptoAddress, parseSideShiftError } from '@/lib/validator';
 import { getStoredRefunds, saveStoredShift } from '@/lib/storage';
 import { getCoinIconUrl } from '@/lib/constants';
+import { useLanguage } from '@/context/LanguageContext';
 import type { Coin, Pair, QuoteResponse, ShiftDetails } from '@/types';
 
 export default function SwapPage() {
   const router = useRouter();
+  const { t } = useLanguage();
 
   // Mode: Fixed (Taxa Fixa) vs Variable (Taxa Variável)
   const [isFixedRate, setIsFixedRate] = useState(true);
@@ -344,8 +346,8 @@ export default function SwapPage() {
           )}
           <span className={`relative z-10 flex items-center justify-center gap-1.5 ${isFixedRate ? 'text-white' : 'text-phantom-charcoal hover:text-phantom-black'}`}>
             <Lock className="w-3.5 h-3.5 text-phantom-gold" />
-            <span>Taxa Fixa</span>
-            <span className="text-[10px] opacity-75 font-medium">(15 min)</span>
+            <span>{t('fixedRate')}</span>
+            <span className="text-[10px] opacity-75 font-medium">{t('fixedRateTime')}</span>
           </span>
         </button>
 
@@ -363,8 +365,8 @@ export default function SwapPage() {
           )}
           <span className={`relative z-10 flex items-center justify-center gap-1.5 ${!isFixedRate ? 'text-white' : 'text-phantom-charcoal hover:text-phantom-black'}`}>
             <Zap className="w-3.5 h-3.5 text-phantom-gold" />
-            <span>Taxa Variável</span>
-            <span className="text-[10px] opacity-75 font-medium">(Mercado)</span>
+            <span>{t('variableRate')}</span>
+            <span className="text-[10px] opacity-75 font-medium">{t('variableRateMarket')}</span>
           </span>
         </button>
       </div>
@@ -375,12 +377,12 @@ export default function SwapPage() {
         <div className="bg-white border border-phantom-border rounded-2xl p-4 shadow-sm">
           <div className="flex items-center justify-between mb-3">
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-phantom-muted">
-              Você Envia
+              {t('youSend')}
             </span>
             {pair && (
               <div className="text-[11px] text-phantom-muted flex items-center gap-1.5">
                 <span>
-                  Mín:{' '}
+                  {t('min')}:{' '}
                   <button
                     type="button"
                     onClick={() => setDepositAmount(pair.min)}
@@ -391,7 +393,7 @@ export default function SwapPage() {
                 </span>
                 <span>•</span>
                 <span>
-                  Máx:{' '}
+                  {t('max')}:{' '}
                   <button
                     type="button"
                     onClick={() => setDepositAmount(pair.max)}
@@ -476,11 +478,11 @@ export default function SwapPage() {
         <div className="bg-white border border-phantom-border rounded-2xl p-4 shadow-sm">
           <div className="flex items-center justify-between mb-3">
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-phantom-muted">
-              Você Recebe (Estimado)
+              {t('youReceive')}
             </span>
             <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full flex items-center gap-1.5 tracking-tight shadow-2xs">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Melhor Cotação
+              {t('bestRate')}
             </span>
           </div>
 
@@ -517,7 +519,7 @@ export default function SwapPage() {
             <div className="flex-1 text-right">
               <div className="text-2xl font-extrabold text-phantom-black tracking-tight">
                 {isCalculating ? (
-                  <span className="text-sm font-semibold text-phantom-muted">Calculando...</span>
+                  <span className="text-sm font-semibold text-phantom-muted">{t('calculating')}</span>
                 ) : (
                   estimatedSettleAmount || '0.0'
                 )}
@@ -532,7 +534,7 @@ export default function SwapPage() {
         <div className="flex items-center justify-between px-3.5 py-2.5 bg-phantom-inset border border-phantom-border rounded-xl text-xs font-semibold text-phantom-charcoal">
           <div className="flex items-center gap-1.5">
             <TrendingUp className="w-3.5 h-3.5 text-phantom-gold" />
-            <span>Taxa Atual:</span>
+            <span>{t('currentRate')}</span>
           </div>
           <div className="font-mono font-bold text-phantom-black">
             1 {depositCoin.toUpperCase()} ≈ {parseFloat(pair.rate).toFixed(6)} {settleCoin.toUpperCase()}
@@ -545,11 +547,11 @@ export default function SwapPage() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <label className="text-xs font-extrabold text-phantom-black">
-              Endereço de Destino ({settleCoin.toUpperCase()})
+              {t('destinationAddress')} ({settleCoin.toUpperCase()})
             </label>
             {settleAddress.trim() && validation.isValid && (
               <span className="text-[10px] font-bold text-emerald-600 flex items-center gap-0.5">
-                <Check className="w-3 h-3" /> Válido
+                <Check className="w-3 h-3" /> {t('valid')}
               </span>
             )}
           </div>
@@ -559,7 +561,7 @@ export default function SwapPage() {
             className="text-xs font-bold text-phantom-gold hover:text-phantom-black flex items-center gap-1 transition-colors"
           >
             <Copy className="w-3 h-3" />
-            Colar
+            {t('paste')}
           </button>
         </div>
 
@@ -583,7 +585,7 @@ export default function SwapPage() {
           <div className="mt-2 pt-2 border-t border-phantom-border flex flex-col gap-1.5">
             <div className="flex items-center gap-1 text-[11px] font-bold text-amber-800">
               <AlertTriangle className="w-3.5 h-3.5" />
-              <span>Memo / Destination Tag (Obrigatório para esta rede)</span>
+              <span>{t('memoRequired')} ({settleNetwork})</span>
             </div>
             <input
               type="text"
@@ -606,9 +608,9 @@ export default function SwapPage() {
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-phantom-gold" />
             <span className="text-xs font-extrabold text-phantom-black">
-              Endereço de Reembolso
+              {t('refundAddress')}
             </span>
-            <span className="text-[10px] text-phantom-muted">(Recomendado)</span>
+            <span className="text-[10px] text-phantom-muted">({t('recommended')})</span>
           </div>
           {showRefund ? (
             <ChevronUp className="w-4 h-4 text-phantom-muted" />
@@ -652,12 +654,16 @@ export default function SwapPage() {
           {isSubmitting ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin text-phantom-gold" />
-              <span>Processando Swap...</span>
+              <span>{t('generatingOrder')}</span>
             </>
           ) : (
             <>
               <ArrowDownUp className="w-4 h-4 text-phantom-gold" />
-              <span>{isFixedRate ? 'Garantir Taxa & Trocar' : 'Trocar ao Melhor Preço'}</span>
+              <span>
+                {isFixedRate
+                  ? `${t('fixedRate')} & ${t('swap')}`
+                  : `${t('startSwap')} ${depositCoin.toUpperCase()}`}
+              </span>
             </>
           )}
         </button>
@@ -670,7 +676,7 @@ export default function SwapPage() {
       {/* Token Selector Modal */}
       <TokenModal
         isOpen={isModalOpen}
-        title={isSelectingDeposit ? 'Enviar de qual moeda?' : 'Receber qual moeda?'}
+        title={isSelectingDeposit ? t('sendFromCoin') : t('receiveToCoin')}
         coins={coins}
         forDeposit={isSelectingDeposit}
         onSelect={handleTokenSelect}

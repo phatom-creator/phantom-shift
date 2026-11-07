@@ -7,10 +7,12 @@ import { ArrowRight, Trash2, Globe, Clock, Loader2, RefreshCw } from 'lucide-rea
 import { getStoredShifts, clearStoredShifts } from '@/lib/storage';
 import { showToast } from '@/components/Toast';
 import { getCoinIconUrl } from '@/lib/constants';
+import { useLanguage } from '@/context/LanguageContext';
 import type { UserOrderHistoryItem, RecentShift } from '@/types';
 
 export default function HistoryPage() {
   const router = useRouter();
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<'local' | 'global'>('local');
   const [localOrders, setLocalOrders] = useState<UserOrderHistoryItem[]>([]);
   const [globalShifts, setGlobalShifts] = useState<RecentShift[]>([]);
@@ -63,9 +65,9 @@ export default function HistoryPage() {
       {/* Header */}
       <div className="flex items-end justify-between">
         <div>
-          <h2 className="text-xl font-extrabold text-phantom-black tracking-tight">Atividade</h2>
+          <h2 className="text-xl font-extrabold text-phantom-black tracking-tight">{t('activityTitle')}</h2>
           <p className="text-xs text-phantom-muted mt-0.5">
-            Acompanhe suas transações e o fluxo global de swaps
+            {t('activitySubtitle')}
           </p>
         </div>
 
@@ -76,7 +78,7 @@ export default function HistoryPage() {
             className="flex items-center gap-1 text-xs font-bold text-red-600 hover:text-red-800"
           >
             <Trash2 className="w-3.5 h-3.5" />
-            <span>Limpar</span>
+            <span>{t('clear')}</span>
           </button>
         )}
 
@@ -88,7 +90,7 @@ export default function HistoryPage() {
             className="flex items-center gap-1.5 text-xs font-bold text-phantom-charcoal hover:text-phantom-black ios-glass-button-secondary px-3.5 py-1.5 rounded-full shadow-sm active:scale-95"
           >
             <RefreshCw className={`w-3.5 h-3.5 text-phantom-gold ${isRefreshingGlobal ? 'animate-spin' : ''}`} />
-            <span>Atualizar</span>
+            <span>{t('refresh')}</span>
           </button>
         )}
       </div>
@@ -109,7 +111,7 @@ export default function HistoryPage() {
           )}
           <span className={`relative z-10 flex items-center justify-center gap-1.5 ${activeTab === 'local' ? 'text-white' : 'text-phantom-charcoal hover:text-phantom-black'}`}>
             <Clock className="w-3.5 h-3.5 text-phantom-gold" />
-            <span>Minhas Trocas ({localOrders.length})</span>
+            <span>{t('mySwaps')} ({localOrders.length})</span>
           </span>
         </button>
 
@@ -127,7 +129,7 @@ export default function HistoryPage() {
           )}
           <span className={`relative z-10 flex items-center justify-center gap-1.5 ${activeTab === 'global' ? 'text-white' : 'text-phantom-charcoal hover:text-phantom-black'}`}>
             <Globe className="w-3.5 h-3.5 text-phantom-gold" />
-            <span>Feed Global</span>
+            <span>{t('globalFeed')}</span>
           </span>
         </button>
       </div>
@@ -137,16 +139,16 @@ export default function HistoryPage() {
         localOrders.length === 0 ? (
           <div className="bg-white border border-phantom-border rounded-3xl p-8 text-center shadow-sm my-4">
             <Clock className="w-8 h-8 text-phantom-muted mx-auto mb-2" />
-            <h3 className="font-extrabold text-sm text-phantom-black">Nenhuma troca registrada</h3>
+            <h3 className="font-extrabold text-sm text-phantom-black">{t('noHistory')}</h3>
             <p className="text-xs text-phantom-muted mt-1 max-w-[280px] mx-auto">
-              Suas trocas efetuadas neste dispositivo ficarão salvas com segurança aqui.
+              {t('noHistorySub')}
             </p>
             <button
               type="button"
               onClick={() => router.push('/')}
               className="mt-5 ios-glass-button-primary text-white font-bold text-xs py-2.5 px-6 rounded-full shadow-sm active:scale-95 transition-all"
             >
-              Fazer Meu Primeiro Swap
+              {t('makeFirstSwap')}
             </button>
           </div>
         ) : (

@@ -5,15 +5,17 @@ import { usePathname } from 'next/navigation';
 import { ArrowLeftRight, Clock, Settings } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { CryptoIcon } from './CryptoIcon';
+import { useLanguage } from '@/context/LanguageContext';
 
 export function BottomDock() {
   const pathname = usePathname();
+  const { t } = useLanguage();
 
   const navItems = [
-    { label: 'Trocar', href: '/', icon: ArrowLeftRight },
-    { label: 'Moedas', href: '/coins', icon: CryptoIcon },
-    { label: 'Atividade', href: '/history', icon: Clock },
-    { label: 'Ajustes', href: '/settings', icon: Settings },
+    { label: t('swap'), href: '/', icon: ArrowLeftRight },
+    { label: t('coins'), href: '/coins', icon: CryptoIcon },
+    { label: t('activity'), href: '/history', icon: Clock },
+    { label: t('settings'), href: '/settings', icon: Settings },
   ];
 
   return (

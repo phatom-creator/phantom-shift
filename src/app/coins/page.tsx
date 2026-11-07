@@ -6,25 +6,27 @@ import { motion } from 'framer-motion';
 import { Search, Loader2, X } from 'lucide-react';
 import { CryptoIcon } from '@/components/CryptoIcon';
 import { getCoinIconUrl } from '@/lib/constants';
+import { useLanguage } from '@/context/LanguageContext';
 import type { Coin } from '@/types';
-
-const FILTER_OPTIONS = [
-  { key: 'all', label: 'Todos' },
-  { key: 'solana', label: 'Solana' },
-  { key: 'ethereum', label: 'Ethereum' },
-  { key: 'mainnet', label: 'Nativas' },
-  { key: 'arbitrum', label: 'Arbitrum' },
-  { key: 'polygon', label: 'Polygon' },
-  { key: 'bsc', label: 'BNB Chain' },
-  { key: 'tron', label: 'Tron' },
-];
 
 export default function CoinsPage() {
   const router = useRouter();
+  const { t } = useLanguage();
   const [coins, setCoins] = useState<Coin[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [selectedFilter, setSelectedFilter] = useState('all');
+
+  const filterOptions = [
+    { key: 'all', label: t('allNetworks') },
+    { key: 'solana', label: 'Solana' },
+    { key: 'ethereum', label: 'Ethereum' },
+    { key: 'mainnet', label: t('native') },
+    { key: 'arbitrum', label: 'Arbitrum' },
+    { key: 'polygon', label: 'Polygon' },
+    { key: 'bsc', label: 'BNB Chain' },
+    { key: 'tron', label: 'Tron' },
+  ];
 
   useEffect(() => {
     async function loadCoins() {
@@ -71,10 +73,10 @@ export default function CoinsPage() {
         </div>
         <div>
           <h2 className="text-xl font-extrabold text-phantom-black tracking-tight">
-            Mercado & Ativos
+            {t('marketTitle')}
           </h2>
           <p className="text-xs text-phantom-muted mt-0.5">
-            Mais de 200 criptomoedas com liquidação direta em carteira
+            {t('marketSubtitle')}
           </p>
         </div>
       </div>
@@ -86,7 +88,7 @@ export default function CoinsPage() {
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Buscar ativo por ticker ou nome (ex: BTC, ETH, SOL)..."
+          placeholder={t('searchMarketPlaceholder')}
           className="w-full bg-white/90 backdrop-blur-md border border-phantom-border rounded-2xl pl-10 pr-9 py-2.5 text-xs font-semibold text-phantom-black placeholder:text-phantom-muted outline-none focus:border-phantom-gold shadow-sm transition-colors"
         />
         {search && (
@@ -102,7 +104,7 @@ export default function CoinsPage() {
 
       {/* Filter Chips estilo Apple iOS Glass */}
       <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-        {FILTER_OPTIONS.map((f) => {
+        {filterOptions.map((f) => {
           const isSel = selectedFilter === f.key;
           return (
             <button
@@ -131,8 +133,8 @@ export default function CoinsPage() {
       ) : (
         <>
           <div className="flex justify-between items-center text-[10px] font-extrabold text-phantom-muted uppercase tracking-wider px-1">
-            <span>Listagem de Ativos</span>
-            <span>{filteredCoins.length} Disponíveis</span>
+            <span>{t('assetListing')}</span>
+            <span>{filteredCoins.length} {t('available')}</span>
           </div>
 
           <div className="flex flex-col gap-2">

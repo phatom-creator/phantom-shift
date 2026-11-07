@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { Search, X, ArrowRight } from 'lucide-react';
 import { getCoinIconUrl } from '@/lib/constants';
+import { useLanguage } from '@/context/LanguageContext';
 import type { Coin } from '@/types';
 
 interface TokenModalProps {
@@ -29,15 +30,28 @@ const QUICK_NETWORKS: Record<string, string> = {
 
 export function TokenModal({
   isOpen,
-  title = 'Selecionar Ativo',
+  title,
   coins,
   onSelect,
   onClose,
 }: TokenModalProps) {
+  const { t } = useLanguage();
+  const modalTitle = title || t('selectAsset');
   const [mounted, setMounted] = useState(false);
   const [search, setSearch] = useState('');
   const [selectedNetwork, setSelectedNetwork] = useState('all');
   const modalRef = useRef<HTMLDivElement | null>(null);
+
+  const quickNetworks: Record<string, string> = {
+    all: t('allNetworks'),
+    mainnet: t('native'),
+    solana: 'Solana',
+    ethereum: 'Ethereum',
+    arbitrum: 'Arbitrum',
+    polygon: 'Polygon',
+    bsc: 'BNB Chain',
+    tron: 'Tron',
+  };
 
   useEffect(() => {
     setMounted(true);
@@ -106,8 +120,8 @@ export function TokenModal({
         {/* Header */}
         <div className="flex-shrink-0 px-5 py-3.5 flex items-center justify-between border-b border-phantom-border">
           <div>
-            <h3 className="text-lg font-extrabold text-phantom-black">{title}</h3>
-            <p className="text-xs text-phantom-muted">Mais de 200 criptoativos disponíveis</p>
+            <h3 className="text-lg font-extrabold text-phantom-black">{modalTitle}</h3>
+            <p className="text-xs text-phantom-muted">{t('assetsAvailable')}</p>
           </div>
           <button
             type="button"
@@ -126,7 +140,7 @@ export function TokenModal({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar por nome ou símbolo (ex: BTC, SOL, USDT)..."
+              placeholder={t('searchAssetPlaceholder')}
               className="w-full bg-phantom-inset border border-phantom-border rounded-xl pl-10 pr-9 py-2.5 text-sm font-semibold text-phantom-black placeholder:text-phantom-muted outline-none focus:border-phantom-gold transition-colors"
             />
             {search && (
@@ -143,7 +157,7 @@ export function TokenModal({
 
         {/* Network Filter Chips */}
         <div className="flex-shrink-0 px-5 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth">
-          {Object.entries(QUICK_NETWORKS).map(([key, label]) => {
+          {Object.entries(quickNetworks).map(([key, label]) => {
             const isSelected = selectedNetwork === key;
             return (
               <button
@@ -167,8 +181,8 @@ export function TokenModal({
           {filteredCoins.length === 0 ? (
             <div className="py-12 text-center text-phantom-muted">
               <Search className="w-8 h-8 text-phantom-muted mx-auto mb-2" />
-              <p className="text-sm font-semibold">Nenhuma moeda encontrada</p>
-              <p className="text-xs text-phantom-muted mt-1">Tente pesquisar outro ticker ou limpar os filtros.</p>
+              <p className="text-sm font-semibold">{t('noCoinsFound')}</p>
+              <p className="text-xs text-phantom-muted mt-1">{t('tryAnotherSearch')}</p>
             </div>
           ) : (
             filteredCoins.map((coin) => {
@@ -204,7 +218,7 @@ export function TokenModal({
                           </span>
                           {coin.hasMemo && (
                             <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">
-                              Requer Memo
+                              {t('memoRequired')}
                             </span>
                           )}
                         </div>
@@ -227,7 +241,7 @@ export function TokenModal({
                         }}
                         className="bg-phantom-inset hover:bg-neutral-900 hover:text-white dark:hover:bg-white/20 dark:hover:text-white border border-phantom-border text-phantom-charcoal text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 transition-all active:scale-95"
                       >
-                        <span>{formatNetworkName(net)}</span>
+                        <span>{formatNetworkName(net, t('native'))}</span>
                         <ArrowRight className="w-2.5 h-2.5 opacity-70" />
                       </button>
                     ))}
@@ -244,10 +258,10 @@ export function TokenModal({
   return createPortal(modalContent, document.body);
 }
 
-function formatNetworkName(network: string): string {
+function formatNetworkName(network: string, nativeLabel = 'Nativa'): string {
   switch (network.toLowerCase()) {
     case 'mainnet':
-      return 'Nativa';
+      return nativeLabel;
     case 'lightning':
       return 'Lightning';
     case 'bsc':
