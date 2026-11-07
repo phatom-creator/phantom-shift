@@ -151,8 +151,8 @@ export function TokenModal({
                 onClick={() => setSelectedNetwork(key)}
                 className={`flex-shrink-0 text-xs font-bold px-3 py-1.5 rounded-full border transition-all ${
                   isSelected
-                    ? 'bg-phantom-black text-white border-phantom-black shadow-sm'
-                    : 'bg-white text-phantom-charcoal border-phantom-border hover:bg-phantom-inset'
+                    ? 'bg-neutral-900 dark:bg-white/15 dark:border dark:border-white/20 text-white shadow-sm'
+                    : 'bg-white dark:bg-white/5 text-phantom-charcoal border-phantom-border hover:bg-phantom-inset'
                 }`}
               >
                 {label}
@@ -220,7 +220,7 @@ export function TokenModal({
                           onSelect(coin, net);
                           onClose();
                         }}
-                        className="bg-phantom-inset hover:bg-phantom-black hover:text-white border border-phantom-border text-phantom-charcoal text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 transition-all"
+                        className="bg-phantom-inset hover:bg-neutral-900 hover:text-white dark:hover:bg-white/20 dark:hover:text-white border border-phantom-border text-phantom-charcoal text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 transition-all active:scale-95"
                       >
                         <span>{formatNetworkName(net)}</span>
                         <ArrowRight className="w-2.5 h-2.5 opacity-70" />

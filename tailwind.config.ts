@@ -25,6 +25,7 @@ const config: Config = {
       fontFamily: {
         sans: ["var(--font-sans)", "Plus Jakarta Sans", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
         mono: ["var(--font-mono)", "JetBrains Mono", "monospace"],
+        brand: ["var(--font-brand)", "Outfit", "Plus Jakarta Sans", "-apple-system", "sans-serif"],
       },
       borderRadius: {
         xs: "8px",

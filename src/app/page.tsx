@@ -9,7 +9,6 @@ import {
   ChevronUp,
   Copy,
   Check,
-  Sparkles,
   Loader2,
   Lock,
   Zap,
@@ -399,25 +398,27 @@ export default function SwapPage() {
                 setIsSelectingDeposit(true);
                 setIsModalOpen(true);
               }}
-              className="flex items-center gap-2 ios-glass-pill py-1.5 px-3 hover:bg-white active:scale-95 transition-all"
+              className="group token-select-pill py-2 pl-2 pr-3.5 flex items-center gap-2.5 active:scale-95 transition-all select-none"
             >
-              <img
-                src={getCoinIconUrl(depositCoin, depositNetwork)}
-                alt={depositCoin}
-                className="w-7 h-7 rounded-full object-contain"
-                onError={(e) => {
-                  (e.target as HTMLElement).setAttribute('src', '/favicon.png');
-                }}
-              />
-              <div className="text-left">
-                <div className="font-extrabold text-sm text-phantom-black leading-tight">
-                  {depositCoin.toUpperCase()}
+              <div className="relative w-8 h-8 rounded-full overflow-hidden flex-shrink-0 bg-black/5 dark:bg-white/10 ring-1 ring-black/10 dark:ring-white/15">
+                <img
+                  src={getCoinIconUrl(depositCoin, depositNetwork)}
+                  alt={depositCoin}
+                  className="w-full h-full object-contain"
+                  onError={(e) => {
+                    (e.target as HTMLElement).setAttribute('src', '/favicon.png');
+                  }}
+                />
+              </div>
+              <div className="text-left flex flex-col justify-center">
+                <div className="font-extrabold text-[15px] text-phantom-black leading-tight tracking-tight flex items-center gap-1">
+                  <span>{depositCoin.toUpperCase()}</span>
                 </div>
-                <div className="text-[10px] text-phantom-muted capitalize leading-none">
+                <div className="text-[10px] font-medium text-phantom-muted capitalize leading-none tracking-tight">
                   {depositNetwork}
                 </div>
               </div>
-              <ChevronDown className="w-3.5 h-3.5 text-phantom-charcoal ml-0.5" />
+              <ChevronDown className="w-4 h-4 text-phantom-muted group-hover:text-phantom-black transition-colors ml-0.5" strokeWidth={2.5} />
             </button>
 
             <div className="flex-1 text-right">
@@ -427,7 +428,7 @@ export default function SwapPage() {
                 value={depositAmount}
                 onChange={(e) => setDepositAmount(e.target.value)}
                 placeholder="0.0"
-                className="w-full text-right text-2xl font-extrabold text-phantom-black bg-transparent outline-none tracking-tight placeholder:text-phantom-muted"
+                className="w-full text-right text-2xl font-extrabold text-phantom-black bg-transparent outline-none tracking-tight placeholder:text-phantom-muted [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
             </div>
           </div>
@@ -439,7 +440,7 @@ export default function SwapPage() {
             type="button"
             onClick={handleInvert}
             title="Inverter Moedas"
-            className="w-11 h-11 rounded-full ios-glass-button-secondary border border-white/80 shadow-elevated flex items-center justify-center text-phantom-black hover:scale-105 active:scale-90 transition-all"
+            className="w-11 h-11 rounded-full ios-glass-button-secondary border border-white/80 dark:border-white/15 shadow-elevated flex items-center justify-center text-phantom-black dark:text-white hover:scale-105 active:scale-90 transition-all"
           >
             <ArrowDownUp className="w-4 h-4" strokeWidth={2.5} />
           </button>
@@ -451,8 +452,8 @@ export default function SwapPage() {
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-phantom-muted">
               Você Recebe (Estimado)
             </span>
-            <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full flex items-center gap-1">
-              <Sparkles className="w-3 h-3 text-emerald-600" />
+            <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full flex items-center gap-1.5 tracking-tight shadow-2xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               Melhor Cotação
             </span>
           </div>
@@ -464,25 +465,27 @@ export default function SwapPage() {
                 setIsSelectingDeposit(false);
                 setIsModalOpen(true);
               }}
-              className="flex items-center gap-2 ios-glass-pill py-1.5 px-3 hover:bg-white active:scale-95 transition-all"
+              className="group token-select-pill py-2 pl-2 pr-3.5 flex items-center gap-2.5 active:scale-95 transition-all select-none"
             >
-              <img
-                src={getCoinIconUrl(settleCoin, settleNetwork)}
-                alt={settleCoin}
-                className="w-7 h-7 rounded-full object-contain"
-                onError={(e) => {
-                  (e.target as HTMLElement).setAttribute('src', '/favicon.png');
-                }}
-              />
-              <div className="text-left">
-                <div className="font-extrabold text-sm text-phantom-black leading-tight">
-                  {settleCoin.toUpperCase()}
+              <div className="relative w-8 h-8 rounded-full overflow-hidden flex-shrink-0 bg-black/5 dark:bg-white/10 ring-1 ring-black/10 dark:ring-white/15">
+                <img
+                  src={getCoinIconUrl(settleCoin, settleNetwork)}
+                  alt={settleCoin}
+                  className="w-full h-full object-contain"
+                  onError={(e) => {
+                    (e.target as HTMLElement).setAttribute('src', '/favicon.png');
+                  }}
+                />
+              </div>
+              <div className="text-left flex flex-col justify-center">
+                <div className="font-extrabold text-[15px] text-phantom-black leading-tight tracking-tight flex items-center gap-1">
+                  <span>{settleCoin.toUpperCase()}</span>
                 </div>
-                <div className="text-[10px] text-phantom-muted capitalize leading-none">
+                <div className="text-[10px] font-medium text-phantom-muted capitalize leading-none tracking-tight">
                   {settleNetwork}
                 </div>
               </div>
-              <ChevronDown className="w-3.5 h-3.5 text-phantom-charcoal ml-0.5" />
+              <ChevronDown className="w-4 h-4 text-phantom-muted group-hover:text-phantom-black transition-colors ml-0.5" strokeWidth={2.5} />
             </button>
 
             <div className="flex-1 text-right">

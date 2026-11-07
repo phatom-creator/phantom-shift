@@ -137,6 +137,7 @@ body {
 }
 
 .ios-glass-pill {
+  border-radius: 9999px;
   background: rgba(255, 255, 255, 0.65);
   -webkit-backdrop-filter: blur(14px) saturate(180%);
   backdrop-filter: blur(14px) saturate(180%);
@@ -155,6 +156,46 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: inset 0 1px 0.5px 0 rgba(255, 255, 255, 0.15);
   color: #F5F5F7;
+}
+
+/* Apple Cupertino Token Selector Capsule */
+.token-select-pill {
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  box-shadow:
+    0 1px 2px 0 rgba(0, 0, 0, 0.03),
+    inset 0 1px 0.5px 0 rgba(255, 255, 255, 0.95);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.token-select-pill:hover {
+  background: #FFFFFF;
+  border-color: rgba(0, 0, 0, 0.12);
+  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.08);
+  transform: translateY(-0.5px);
+}
+.token-select-pill:active {
+  transform: scale(0.96);
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+}
+
+.dark .token-select-pill {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 2px 6px 0 rgba(0, 0, 0, 0.35),
+    inset 0 1px 0.5px 0 rgba(255, 255, 255, 0.12);
+  color: #F5F5F7;
+}
+.dark .token-select-pill:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.6);
+}
+.dark .token-select-pill:active {
+  background: rgba(255, 255, 255, 0.05);
 }
 
 /* Custom Scrollbar */

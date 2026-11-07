@@ -111,7 +111,7 @@ export default function DepositPage({ params }: { params: Promise<{ id: string }
         <button
           type="button"
           onClick={() => router.push('/')}
-          className="bg-phantom-black text-white font-bold text-xs py-2.5 px-6 rounded-full hover:bg-phantom-charcoal transition-colors"
+          className="ios-glass-button-primary text-white font-bold text-xs py-2.5 px-6 rounded-full shadow-sm active:scale-95 transition-all"
         >
           Iniciar Nova Troca
         </button>

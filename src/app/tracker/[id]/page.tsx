@@ -118,7 +118,7 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
         <button
           type="button"
           onClick={() => router.push('/')}
-          className="mt-4 bg-phantom-black text-white font-bold text-xs py-2.5 px-6 rounded-full hover:bg-phantom-charcoal"
+          className="mt-4 ios-glass-button-primary text-white font-bold text-xs py-2.5 px-6 rounded-full shadow-sm active:scale-95 transition-all"
         >
           Nova Troca
         </button>
@@ -202,7 +202,7 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
             <div
               className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 z-10 ${
                 currentStep > 1
-                  ? 'bg-phantom-black text-white'
+                  ? 'bg-neutral-900 dark:bg-emerald-500 text-white dark:text-neutral-950'
                   : currentStep === 1
                   ? 'bg-phantom-gold text-white animate-pulse'
                   : 'bg-phantom-inset text-phantom-muted border border-phantom-border'
@@ -237,7 +237,7 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
             <div
               className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 z-10 ${
                 currentStep > 2
-                  ? 'bg-phantom-black text-white'
+                  ? 'bg-neutral-900 dark:bg-emerald-500 text-white dark:text-neutral-950'
                   : currentStep === 2
                   ? 'bg-phantom-gold text-white animate-pulse'
                   : 'bg-phantom-inset text-phantom-muted border border-phantom-border'
@@ -265,7 +265,7 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
             <div
               className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 z-10 ${
                 currentStep > 3
-                  ? 'bg-phantom-black text-white'
+                  ? 'bg-neutral-900 dark:bg-emerald-500 text-white dark:text-neutral-950'
                   : currentStep === 3
                   ? 'bg-phantom-gold text-white animate-pulse'
                   : 'bg-phantom-inset text-phantom-muted border border-phantom-border'

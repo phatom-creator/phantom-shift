@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import {
   Download,
-  Sparkles,
+  ShieldCheck,
   ArrowLeftRight,
   Activity,
   FileText,
@@ -79,10 +79,10 @@ export default function SettingsPage() {
       </div>
 
       {/* PWA Hero Card */}
-      <div className="bg-gradient-to-br from-white to-phantom-bg border border-phantom-border rounded-3xl p-5 shadow-sm">
+      <div className="bg-white dark:bg-phantom-surface border border-phantom-border rounded-3xl p-5 shadow-sm relative overflow-hidden">
         <div className="flex items-start justify-between gap-3 mb-3">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-phantom-black text-white flex items-center justify-center shadow-sm">
+            <div className="w-11 h-11 rounded-2xl bg-neutral-900 dark:bg-white/10 border border-black/5 dark:border-white/15 text-white flex items-center justify-center shadow-sm">
               <ArrowLeftRight className="w-5 h-5 text-phantom-gold" strokeWidth={2.5} />
             </div>
             <div>
@@ -92,12 +92,12 @@ export default function SettingsPage() {
               <div className="text-xs text-phantom-muted">Instale como app nativo no seu dispositivo</div>
             </div>
           </div>
-          <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-phantom-gold/20 text-phantom-charcoal border border-phantom-gold/40">
+          <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-phantom-gold/15 text-phantom-gold border border-phantom-gold/30">
             v{APP_CONFIG.version}
           </span>
         </div>
 
-        <p className="text-xs text-phantom-charcoal leading-relaxed mb-4">
+        <p className="text-xs text-phantom-charcoal dark:text-neutral-300 leading-relaxed mb-4">
           Acesso instantâneo com atalho dedicado. Desenvolvido com arquitetura PWA otimizada para
           experiência fluida como aplicativo nativo em iOS e Android.
         </p>
@@ -105,7 +105,7 @@ export default function SettingsPage() {
         <button
           type="button"
           onClick={handleInstallPwa}
-          className="w-full ios-glass-button-primary text-white font-extrabold text-xs py-3.5 px-4 rounded-full flex items-center justify-center gap-2"
+          className="w-full ios-glass-button-primary text-white font-extrabold text-xs py-3.5 px-4 rounded-full flex items-center justify-center gap-2 active:scale-98 transition-all"
         >
           <Download className="w-4 h-4 text-phantom-gold" />
           <span>{isStandalone ? 'Aplicativo Já Instalado' : 'Instalar Aplicativo PWA'}</span>
@@ -128,7 +128,7 @@ export default function SettingsPage() {
             onClick={() => setTheme('light')}
             className={`py-2 px-2 rounded-full font-bold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95 ${
               theme === 'light'
-                ? 'bg-phantom-black text-white shadow-sm'
+                ? 'bg-neutral-900 dark:bg-white/15 dark:border dark:border-white/20 text-white shadow-sm'
                 : 'text-phantom-charcoal hover:text-phantom-black'
             }`}
           >
@@ -141,7 +141,7 @@ export default function SettingsPage() {
             onClick={() => setTheme('dark')}
             className={`py-2 px-2 rounded-full font-bold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95 ${
               theme === 'dark'
-                ? 'bg-phantom-black text-white shadow-sm'
+                ? 'bg-neutral-900 dark:bg-white/15 dark:border dark:border-white/20 text-white shadow-sm'
                 : 'text-phantom-charcoal hover:text-phantom-black'
             }`}
           >
@@ -154,7 +154,7 @@ export default function SettingsPage() {
             onClick={() => setTheme('system')}
             className={`py-2 px-2 rounded-full font-bold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95 ${
               theme === 'system'
-                ? 'bg-phantom-black text-white shadow-sm'
+                ? 'bg-neutral-900 dark:bg-white/15 dark:border dark:border-white/20 text-white shadow-sm'
                 : 'text-phantom-charcoal hover:text-phantom-black'
             }`}
           >
@@ -188,7 +188,7 @@ export default function SettingsPage() {
       {/* Network & Protocol Status */}
       <div className="bg-white border border-phantom-border rounded-3xl p-5 shadow-sm flex flex-col gap-3 text-xs">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-phantom-gold" />
+          <ShieldCheck className="w-4 h-4 text-phantom-gold" />
           <h3 className="font-extrabold text-sm text-phantom-black">Status do Protocolo</h3>
         </div>
 

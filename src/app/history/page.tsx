@@ -133,7 +133,7 @@ export default function HistoryPage() {
             <button
               type="button"
               onClick={() => router.push('/')}
-              className="mt-5 bg-phantom-black text-white font-bold text-xs py-2.5 px-6 rounded-full hover:bg-phantom-charcoal"
+              className="mt-5 ios-glass-button-primary text-white font-bold text-xs py-2.5 px-6 rounded-full shadow-sm active:scale-95 transition-all"
             >
               Fazer Meu Primeiro Swap
             </button>
