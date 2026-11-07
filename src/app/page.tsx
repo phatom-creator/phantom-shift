@@ -333,7 +333,7 @@ export default function SwapPage() {
           onClick={() => setIsFixedRate(true)}
           className={`py-2 px-3 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 active:scale-95 ${
             isFixedRate
-              ? 'bg-phantom-black text-white shadow-sm'
+              ? 'bg-neutral-900 dark:bg-white/15 dark:border dark:border-white/20 text-white shadow-sm'
               : 'text-phantom-charcoal hover:text-phantom-black'
           }`}
         >
@@ -347,7 +347,7 @@ export default function SwapPage() {
           onClick={() => setIsFixedRate(false)}
           className={`py-2 px-3 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 active:scale-95 ${
             !isFixedRate
-              ? 'bg-phantom-black text-white shadow-sm'
+              ? 'bg-neutral-900 dark:bg-white/15 dark:border dark:border-white/20 text-white shadow-sm'
               : 'text-phantom-charcoal hover:text-phantom-black'
           }`}
         >

@@ -5,15 +5,63 @@
 :root {
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
+
+  /* Modo Claro - Phantom Light Luxury */
+  --phantom-bg: #FAF7F2;
+  --phantom-border: #E9E1D3;
+  --phantom-gold: #C2A878;
+  --phantom-charcoal: #2A2A2A;
+  --phantom-black: #0F0F0F;
+  --phantom-surface: #FFFFFF;
+  --phantom-inset: #F4EFEA;
+  --phantom-hover: #F0EAE1;
+  --phantom-muted: #6B6861;
+}
+
+.dark {
+  /* Modo Escuro - Apple Obsidian Titanium */
+  --phantom-bg: #0C0C0E;
+  --phantom-border: #232328;
+  --phantom-gold: #D4AF37;
+  --phantom-charcoal: #F5F5F7;
+  --phantom-black: #FFFFFF;
+  --phantom-surface: #151518;
+  --phantom-inset: #1C1C21;
+  --phantom-hover: #26262D;
+  --phantom-muted: #98989F;
 }
 
 body {
-  background-color: #FAF7F2;
-  color: #2A2A2A;
+  background-color: var(--phantom-bg);
+  color: var(--phantom-charcoal);
   min-height: 100vh;
   min-height: 100dvh;
   -webkit-tap-highlight-color: transparent;
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Modo Escuro - Adaptação Automática de Superfícies */
+.dark .bg-white {
+  background-color: var(--phantom-surface) !important;
+}
+.dark .bg-white\/95 {
+  background-color: rgba(21, 21, 24, 0.95) !important;
+}
+.dark .bg-white\/90 {
+  background-color: rgba(21, 21, 24, 0.90) !important;
+}
+.dark .bg-white\/85 {
+  background-color: rgba(21, 21, 24, 0.85) !important;
+}
+.dark .bg-white\/80 {
+  background-color: rgba(21, 21, 24, 0.80) !important;
+}
+.dark .bg-white\/75 {
+  background-color: rgba(21, 21, 24, 0.75) !important;
+}
+.dark .bg-white\/70 {
+  background-color: rgba(21, 21, 24, 0.70) !important;
 }
 
 /* Apple Cupertino Native Glassmorphism System */
@@ -26,6 +74,15 @@ body {
     inset 0 1px 1px 0 rgba(255, 255, 255, 0.95),
     0 16px 36px -8px rgba(15, 15, 15, 0.08),
     0 2px 6px 0 rgba(15, 15, 15, 0.03);
+}
+
+.dark .ios-glass-dock {
+  background: rgba(18, 18, 22, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.16),
+    0 16px 36px -8px rgba(0, 0, 0, 0.7),
+    0 2px 6px 0 rgba(0, 0, 0, 0.4);
 }
 
 .ios-glass-button-primary {
@@ -45,6 +102,14 @@ body {
     0 3px 10px -2px rgba(15, 15, 17, 0.2);
 }
 
+.dark .ios-glass-button-primary {
+  background: linear-gradient(180deg, rgba(45, 45, 52, 0.96) 0%, rgba(20, 20, 24, 0.98) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0.5px 0 rgba(255, 255, 255, 0.3),
+    0 8px 24px -4px rgba(0, 0, 0, 0.6);
+}
+
 .ios-glass-button-secondary {
   background: rgba(255, 255, 255, 0.72);
   -webkit-backdrop-filter: blur(18px) saturate(180%);
@@ -58,6 +123,17 @@ body {
 .ios-glass-button-secondary:active {
   transform: scale(0.96);
   background: rgba(255, 255, 255, 0.9);
+}
+
+.dark .ios-glass-button-secondary {
+  background: rgba(28, 28, 33, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.15),
+    0 4px 14px -2px rgba(0, 0, 0, 0.4);
+}
+.dark .ios-glass-button-secondary:active {
+  background: rgba(36, 36, 42, 0.9);
 }
 
 .ios-glass-pill {
@@ -74,6 +150,13 @@ body {
   transform: scale(0.95);
 }
 
+.dark .ios-glass-pill {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0.5px 0 rgba(255, 255, 255, 0.15);
+  color: #F5F5F7;
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 5px;
@@ -83,11 +166,11 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #E9E1D3;
+  background: var(--phantom-border);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #C2A878;
+  background: var(--phantom-gold);
 }
 
 /* Hide scrollbar for clean chip lists */

@@ -37,7 +37,7 @@ export function BottomDock() {
                 {isActive && (
                   <motion.div
                     layoutId="dock-active-pill"
-                    className="absolute inset-0 bg-phantom-black rounded-full shadow-md z-0"
+                    className="absolute inset-0 bg-neutral-900 dark:bg-white/15 dark:border dark:border-white/20 rounded-full shadow-md z-0"
                     transition={{
                       type: 'spring',
                       stiffness: 520,
@@ -55,13 +55,13 @@ export function BottomDock() {
                 >
                   <Icon
                     className={`w-4 h-4 transition-colors duration-200 ${
-                      isActive ? 'text-white' : 'text-phantom-muted'
+                      isActive ? 'text-white dark:text-phantom-gold' : 'text-phantom-muted'
                     }`}
                     strokeWidth={isActive ? 2.5 : 2}
                   />
                   <span
                     className={`text-[10px] mt-0.5 tracking-tight font-medium transition-colors duration-200 ${
-                      isActive ? 'text-white font-bold' : 'text-phantom-muted'
+                      isActive ? 'text-white dark:text-phantom-gold font-bold' : 'text-phantom-muted'
                     }`}
                   >
                     {item.label}

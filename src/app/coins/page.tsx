@@ -110,7 +110,7 @@ export default function CoinsPage() {
               onClick={() => setSelectedFilter(f.key)}
               className={`flex-shrink-0 text-xs font-bold px-3.5 py-1.5 rounded-full border transition-all active:scale-95 ${
                 isSel
-                  ? 'bg-phantom-black text-white border-phantom-black shadow-sm'
+                  ? 'bg-neutral-900 dark:bg-white/15 dark:border dark:border-white/20 text-white shadow-sm'
                   : 'ios-glass-pill text-phantom-charcoal hover:bg-white'
               }`}
             >

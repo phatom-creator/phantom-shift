@@ -1,6 +1,7 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
+  darkMode: "class",
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -10,15 +11,15 @@ const config: Config = {
     extend: {
       colors: {
         phantom: {
-          bg: "#FAF7F2",
-          border: "#E9E1D3",
-          gold: "#C2A878",
-          charcoal: "#2A2A2A",
-          black: "#0F0F0F",
-          surface: "#FFFFFF",
-          inset: "#F4EFEA",
-          hover: "#F0EAE1",
-          muted: "#6B6861",
+          bg: "var(--phantom-bg)",
+          border: "var(--phantom-border)",
+          gold: "var(--phantom-gold)",
+          charcoal: "var(--phantom-charcoal)",
+          black: "var(--phantom-black)",
+          surface: "var(--phantom-surface)",
+          inset: "var(--phantom-inset)",
+          hover: "var(--phantom-hover)",
+          muted: "var(--phantom-muted)",
         },
       },
       fontFamily: {

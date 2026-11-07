@@ -1,13 +1,28 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Download, Sparkles, ArrowLeftRight, Activity, FileText, ShieldAlert, Trash2, CheckCircle2 } from 'lucide-react';
+import {
+  Download,
+  Sparkles,
+  ArrowLeftRight,
+  Activity,
+  FileText,
+  ShieldAlert,
+  Trash2,
+  CheckCircle2,
+  Palette,
+  SunMedium,
+  Moon,
+  Laptop,
+} from 'lucide-react';
+import { useTheme } from '@/context/ThemeContext';
 import { clearStoredShifts } from '@/lib/storage';
 import { showToast } from '@/components/Toast';
 import { LegalModal, type LegalModalType } from '@/components/LegalModal';
 import { APP_CONFIG } from '@/lib/constants';
 
 export default function SettingsPage() {
+  const { theme, setTheme } = useTheme();
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const [isStandalone, setIsStandalone] = useState(false);
   const [legalModalType, setLegalModalType] = useState<LegalModalType>(null);
@@ -95,6 +110,58 @@ export default function SettingsPage() {
           <Download className="w-4 h-4 text-phantom-gold" />
           <span>{isStandalone ? 'Aplicativo Já Instalado' : 'Instalar Aplicativo PWA'}</span>
         </button>
+      </div>
+
+      {/* Theme Selection Card */}
+      <div className="bg-white border border-phantom-border rounded-3xl p-5 shadow-sm flex flex-col gap-3 text-xs">
+        <div className="flex items-center gap-2">
+          <Palette className="w-4 h-4 text-phantom-gold" />
+          <h3 className="font-extrabold text-sm text-phantom-black">Aparência & Tema</h3>
+        </div>
+        <p className="text-xs text-phantom-muted leading-relaxed">
+          Alterne entre a estética clara de alto luxo ou o modo escuro profundo estilo Apple Obsidian.
+        </p>
+
+        <div className="ios-glass-pill p-1 rounded-full grid grid-cols-3 gap-1 mt-1">
+          <button
+            type="button"
+            onClick={() => setTheme('light')}
+            className={`py-2 px-2 rounded-full font-bold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95 ${
+              theme === 'light'
+                ? 'bg-phantom-black text-white shadow-sm'
+                : 'text-phantom-charcoal hover:text-phantom-black'
+            }`}
+          >
+            <SunMedium className="w-3.5 h-3.5 text-amber-500" />
+            <span>Claro</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTheme('dark')}
+            className={`py-2 px-2 rounded-full font-bold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95 ${
+              theme === 'dark'
+                ? 'bg-phantom-black text-white shadow-sm'
+                : 'text-phantom-charcoal hover:text-phantom-black'
+            }`}
+          >
+            <Moon className="w-3.5 h-3.5 text-amber-400" />
+            <span>Escuro</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTheme('system')}
+            className={`py-2 px-2 rounded-full font-bold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95 ${
+              theme === 'system'
+                ? 'bg-phantom-black text-white shadow-sm'
+                : 'text-phantom-charcoal hover:text-phantom-black'
+            }`}
+          >
+            <Laptop className="w-3.5 h-3.5 text-phantom-muted" />
+            <span>Sistema</span>
+          </button>
+        </div>
       </div>
 
       {/* Privacy & Storage Management */}

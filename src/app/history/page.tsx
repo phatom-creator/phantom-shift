@@ -99,7 +99,7 @@ export default function HistoryPage() {
           onClick={() => handleTabChange('local')}
           className={`py-2 px-3 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 active:scale-95 ${
             activeTab === 'local'
-              ? 'bg-phantom-black text-white shadow-sm'
+              ? 'bg-neutral-900 dark:bg-white/15 dark:border dark:border-white/20 text-white shadow-sm'
               : 'text-phantom-charcoal hover:text-phantom-black'
           }`}
         >
@@ -112,7 +112,7 @@ export default function HistoryPage() {
           onClick={() => handleTabChange('global')}
           className={`py-2 px-3 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 active:scale-95 ${
             activeTab === 'global'
-              ? 'bg-phantom-black text-white shadow-sm'
+              ? 'bg-neutral-900 dark:bg-white/15 dark:border dark:border-white/20 text-white shadow-sm'
               : 'text-phantom-charcoal hover:text-phantom-black'
           }`}
         >
