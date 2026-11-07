@@ -10,6 +10,8 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        background: "var(--phantom-bg)",
+        foreground: "var(--phantom-charcoal)",
         phantom: {
           bg: "var(--phantom-bg)",
           border: "var(--phantom-border)",

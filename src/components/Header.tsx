@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { ArrowLeftRight, Activity } from 'lucide-react';
-import { ThemeToggle } from '@/components/ThemeToggle';
+import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler';
 import { APP_CONFIG } from '@/lib/constants';
 
 export function Header() {
@@ -24,7 +24,7 @@ export function Header() {
         </Link>
 
         <div className="flex items-center gap-2">
-          <ThemeToggle />
+          <AnimatedThemeToggler className="w-8 h-8 rounded-full ios-glass-pill shadow-sm hover:scale-105 active:scale-90 transition-transform" />
           <div className="flex items-center gap-1.5 px-3 py-1 rounded-full ios-glass-pill text-[11px] font-semibold text-phantom-charcoal">
             <Activity className="w-3 h-3 text-emerald-500 animate-pulse" />
             <span>Rede Online</span>
