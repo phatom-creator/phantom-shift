@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
 import {
   ArrowDownUp,
   ShieldCheck,
@@ -57,6 +58,7 @@ export default function SwapPage() {
   // State
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [invertRotation, setInvertRotation] = useState(0);
 
   // Check if settle coin requires memo
   const requiresMemo =
@@ -159,8 +161,9 @@ export default function SwapPage() {
     return () => clearTimeout(timer);
   }, [refreshRate]);
 
-  // Invert coins
+  // Invert coins with fluid rotation
   function handleInvert() {
+    setInvertRotation((prev) => prev + 180);
     setQuote(null);
     const tempC = depositCoin;
     const tempN = depositNetwork;
@@ -325,34 +328,44 @@ export default function SwapPage() {
 
   return (
     <div className="flex flex-col gap-4 py-2">
-      {/* Rate Mode Toggle: Taxa Fixa vs Taxa Variável com Apple iOS Glass */}
-      <div className="ios-glass-pill p-1 rounded-full grid grid-cols-2 gap-1">
+      {/* Rate Mode Toggle: Taxa Fixa vs Taxa Variável com Apple iOS Glass & Framer Motion Sliding Pill */}
+      <div className="ios-glass-pill p-1 rounded-full grid grid-cols-2 gap-1 relative">
         <button
           type="button"
           onClick={() => setIsFixedRate(true)}
-          className={`py-2 px-3 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 active:scale-95 ${
-            isFixedRate
-              ? 'bg-neutral-900 dark:bg-white/15 dark:border dark:border-white/20 text-white shadow-sm'
-              : 'text-phantom-charcoal hover:text-phantom-black'
-          }`}
+          className="relative py-2 px-3 rounded-full text-xs font-bold transition-colors flex items-center justify-center gap-1.5 active:scale-95 select-none"
         >
-          <Lock className="w-3.5 h-3.5 text-phantom-gold" />
-          <span>Taxa Fixa</span>
-          <span className="text-[10px] opacity-75 font-medium">(15 min)</span>
+          {isFixedRate && (
+            <motion.div
+              layoutId="rateModePill"
+              className="absolute inset-0 bg-neutral-900 dark:bg-white/15 dark:border dark:border-white/20 rounded-full shadow-sm"
+              transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+            />
+          )}
+          <span className={`relative z-10 flex items-center justify-center gap-1.5 ${isFixedRate ? 'text-white' : 'text-phantom-charcoal hover:text-phantom-black'}`}>
+            <Lock className="w-3.5 h-3.5 text-phantom-gold" />
+            <span>Taxa Fixa</span>
+            <span className="text-[10px] opacity-75 font-medium">(15 min)</span>
+          </span>
         </button>
 
         <button
           type="button"
           onClick={() => setIsFixedRate(false)}
-          className={`py-2 px-3 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 active:scale-95 ${
-            !isFixedRate
-              ? 'bg-neutral-900 dark:bg-white/15 dark:border dark:border-white/20 text-white shadow-sm'
-              : 'text-phantom-charcoal hover:text-phantom-black'
-          }`}
+          className="relative py-2 px-3 rounded-full text-xs font-bold transition-colors flex items-center justify-center gap-1.5 active:scale-95 select-none"
         >
-          <Zap className="w-3.5 h-3.5 text-phantom-gold" />
-          <span>Taxa Variável</span>
-          <span className="text-[10px] opacity-75 font-medium">(Mercado)</span>
+          {!isFixedRate && (
+            <motion.div
+              layoutId="rateModePill"
+              className="absolute inset-0 bg-neutral-900 dark:bg-white/15 dark:border dark:border-white/20 rounded-full shadow-sm"
+              transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+            />
+          )}
+          <span className={`relative z-10 flex items-center justify-center gap-1.5 ${!isFixedRate ? 'text-white' : 'text-phantom-charcoal hover:text-phantom-black'}`}>
+            <Zap className="w-3.5 h-3.5 text-phantom-gold" />
+            <span>Taxa Variável</span>
+            <span className="text-[10px] opacity-75 font-medium">(Mercado)</span>
+          </span>
         </button>
       </div>
 
@@ -434,16 +447,29 @@ export default function SwapPage() {
           </div>
         </div>
 
-        {/* Floating Center Invert Button */}
+        {/* Floating Center Invert Button com animação fluida de mola elástica */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
-          <button
+          <motion.button
             type="button"
             onClick={handleInvert}
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.88 }}
             title="Inverter Moedas"
-            className="w-11 h-11 rounded-full ios-glass-button-secondary border border-white/80 dark:border-white/15 shadow-elevated flex items-center justify-center text-phantom-black dark:text-white hover:scale-105 active:scale-90 transition-all"
+            className="w-11 h-11 rounded-full ios-glass-button-secondary border border-white/90 dark:border-white/15 shadow-elevated flex items-center justify-center text-phantom-black dark:text-white select-none transition-colors"
           >
-            <ArrowDownUp className="w-4 h-4" strokeWidth={2.5} />
-          </button>
+            <motion.div
+              animate={{ rotate: invertRotation }}
+              transition={{
+                type: 'spring',
+                stiffness: 400,
+                damping: 24,
+                mass: 0.8,
+              }}
+              className="flex items-center justify-center"
+            >
+              <ArrowDownUp className="w-4 h-4 text-phantom-gold" strokeWidth={2.5} />
+            </motion.div>
+          </motion.button>
         </div>
 
         {/* Card: Você Recebe */}

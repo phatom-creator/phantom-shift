@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import {
   Download,
   ShieldCheck,
@@ -122,44 +123,59 @@ export default function SettingsPage() {
           Alterne entre a estética clara de alto luxo ou o modo escuro profundo estilo Apple Obsidian.
         </p>
 
-        <div className="ios-glass-pill p-1 rounded-full grid grid-cols-3 gap-1 mt-1">
+        <div className="ios-glass-pill p-1 rounded-full grid grid-cols-3 gap-1 mt-1 relative">
           <button
             type="button"
             onClick={() => setTheme('light')}
-            className={`py-2 px-2 rounded-full font-bold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95 ${
-              theme === 'light'
-                ? 'bg-neutral-900 dark:bg-white/15 dark:border dark:border-white/20 text-white shadow-sm'
-                : 'text-phantom-charcoal hover:text-phantom-black'
-            }`}
+            className="relative py-2 px-2 rounded-full font-bold text-xs flex items-center justify-center gap-1.5 transition-colors active:scale-95 select-none"
           >
-            <SunMedium className="w-3.5 h-3.5 text-amber-500" />
-            <span>Claro</span>
+            {theme === 'light' && (
+              <motion.div
+                layoutId="settingsThemePill"
+                className="absolute inset-0 bg-neutral-900 dark:bg-white/15 dark:border dark:border-white/20 rounded-full shadow-sm"
+                transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+              />
+            )}
+            <span className={`relative z-10 flex items-center justify-center gap-1.5 ${theme === 'light' ? 'text-white' : 'text-phantom-charcoal hover:text-phantom-black'}`}>
+              <SunMedium className="w-3.5 h-3.5 text-amber-500" />
+              <span>Claro</span>
+            </span>
           </button>
 
           <button
             type="button"
             onClick={() => setTheme('dark')}
-            className={`py-2 px-2 rounded-full font-bold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95 ${
-              theme === 'dark'
-                ? 'bg-neutral-900 dark:bg-white/15 dark:border dark:border-white/20 text-white shadow-sm'
-                : 'text-phantom-charcoal hover:text-phantom-black'
-            }`}
+            className="relative py-2 px-2 rounded-full font-bold text-xs flex items-center justify-center gap-1.5 transition-colors active:scale-95 select-none"
           >
-            <Moon className="w-3.5 h-3.5 text-amber-400" />
-            <span>Escuro</span>
+            {theme === 'dark' && (
+              <motion.div
+                layoutId="settingsThemePill"
+                className="absolute inset-0 bg-neutral-900 dark:bg-white/15 dark:border dark:border-white/20 rounded-full shadow-sm"
+                transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+              />
+            )}
+            <span className={`relative z-10 flex items-center justify-center gap-1.5 ${theme === 'dark' ? 'text-white' : 'text-phantom-charcoal hover:text-phantom-black'}`}>
+              <Moon className="w-3.5 h-3.5 text-amber-400" />
+              <span>Escuro</span>
+            </span>
           </button>
 
           <button
             type="button"
             onClick={() => setTheme('system')}
-            className={`py-2 px-2 rounded-full font-bold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95 ${
-              theme === 'system'
-                ? 'bg-neutral-900 dark:bg-white/15 dark:border dark:border-white/20 text-white shadow-sm'
-                : 'text-phantom-charcoal hover:text-phantom-black'
-            }`}
+            className="relative py-2 px-2 rounded-full font-bold text-xs flex items-center justify-center gap-1.5 transition-colors active:scale-95 select-none"
           >
-            <Laptop className="w-3.5 h-3.5 text-phantom-muted" />
-            <span>Sistema</span>
+            {theme === 'system' && (
+              <motion.div
+                layoutId="settingsThemePill"
+                className="absolute inset-0 bg-neutral-900 dark:bg-white/15 dark:border dark:border-white/20 rounded-full shadow-sm"
+                transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+              />
+            )}
+            <span className={`relative z-10 flex items-center justify-center gap-1.5 ${theme === 'system' ? 'text-white' : 'text-phantom-charcoal hover:text-phantom-black'}`}>
+              <Laptop className="w-3.5 h-3.5 text-phantom-muted" />
+              <span>Sistema</span>
+            </span>
           </button>
         </div>
       </div>

@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { motion } from 'framer-motion';
 import { Search, X, ArrowRight } from 'lucide-react';
 import { getCoinIconUrl } from '@/lib/constants';
 import type { Coin } from '@/types';
@@ -97,13 +98,13 @@ export function TokenModal({
       <div
         ref={modalRef}
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-lg bg-white/95 backdrop-blur-2xl rounded-t-3xl sm:rounded-3xl border border-white/60 shadow-elevated max-h-[85vh] flex flex-col overflow-hidden animate-slide-up overscroll-contain"
+        className="w-full sm:max-w-lg bg-white/95 dark:bg-phantom-surface backdrop-blur-2xl rounded-t-3xl sm:rounded-3xl border border-white/60 dark:border-white/10 shadow-elevated h-[85vh] sm:h-auto sm:max-h-[85vh] flex flex-col overflow-hidden animate-slide-up overscroll-contain"
       >
         {/* Drag handle */}
-        <div className="w-10 h-1.5 bg-phantom-border rounded-full mx-auto mt-3 mb-1" />
+        <div className="flex-shrink-0 w-10 h-1.5 bg-phantom-border dark:bg-white/20 rounded-full mx-auto mt-3 mb-1" />
 
         {/* Header */}
-        <div className="px-5 py-3 flex items-center justify-between border-b border-phantom-border">
+        <div className="flex-shrink-0 px-5 py-3.5 flex items-center justify-between border-b border-phantom-border">
           <div>
             <h3 className="text-lg font-extrabold text-phantom-black">{title}</h3>
             <p className="text-xs text-phantom-muted">Mais de 200 criptoativos disponíveis</p>
@@ -111,14 +112,14 @@ export function TokenModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-phantom-charcoal hover:bg-phantom-inset transition-colors"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-phantom-charcoal hover:bg-phantom-inset transition-colors active:scale-90"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Search Input */}
-        <div className="px-5 pt-3 pb-2">
+        <div className="flex-shrink-0 px-5 pt-3 pb-2">
           <div className="relative flex items-center">
             <Search className="w-4 h-4 text-phantom-muted absolute left-3.5 pointer-events-none" />
             <input
@@ -141,7 +142,7 @@ export function TokenModal({
         </div>
 
         {/* Network Filter Chips */}
-        <div className="px-5 py-2 flex gap-1.5 overflow-x-auto no-scrollbar">
+        <div className="flex-shrink-0 px-5 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth">
           {Object.entries(QUICK_NETWORKS).map(([key, label]) => {
             const isSelected = selectedNetwork === key;
             return (
@@ -149,10 +150,10 @@ export function TokenModal({
                 key={key}
                 type="button"
                 onClick={() => setSelectedNetwork(key)}
-                className={`flex-shrink-0 text-xs font-bold px-3 py-1.5 rounded-full border transition-all ${
+                className={`flex-shrink-0 text-xs font-bold px-3.5 py-1.5 rounded-full border transition-all active:scale-95 whitespace-nowrap select-none ${
                   isSelected
-                    ? 'bg-neutral-900 dark:bg-white/15 dark:border dark:border-white/20 text-white shadow-sm'
-                    : 'bg-white dark:bg-white/5 text-phantom-charcoal border-phantom-border hover:bg-phantom-inset'
+                    ? 'bg-neutral-900 dark:bg-white/15 dark:border dark:border-white/20 text-white shadow-sm ring-1 ring-black/5'
+                    : 'bg-phantom-inset hover:bg-phantom-hover dark:bg-white/5 dark:hover:bg-white/10 text-phantom-charcoal border-phantom-border'
                 }`}
               >
                 {label}
@@ -162,7 +163,7 @@ export function TokenModal({
         </div>
 
         {/* Token List */}
-        <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-2 space-y-2">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-2 space-y-2">
           {filteredCoins.length === 0 ? (
             <div className="py-12 text-center text-phantom-muted">
               <Search className="w-8 h-8 text-phantom-muted mx-auto mb-2" />
@@ -178,9 +179,13 @@ export function TokenModal({
               const primaryNet = displayNetworks[0] || 'mainnet';
 
               return (
-                <div
+                <motion.div
                   key={coin.coin}
-                  className="bg-white border border-phantom-border rounded-2xl p-3 hover:border-phantom-gold/60 transition-colors"
+                  initial={{ opacity: 0, y: 10 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-10px' }}
+                  transition={{ duration: 0.22, ease: 'easeOut' }}
+                  className="bg-white dark:bg-phantom-surface border border-phantom-border rounded-2xl p-3 hover:border-phantom-gold/60 transition-colors"
                 >
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-3">
@@ -227,7 +232,7 @@ export function TokenModal({
                       </button>
                     ))}
                   </div>
-                </div>
+                </motion.div>
               );
             })
           )}

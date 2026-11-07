@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
 import { ArrowRight, Trash2, Globe, Clock, Loader2, RefreshCw } from 'lucide-react';
 import { getStoredShifts, clearStoredShifts } from '@/lib/storage';
 import { showToast } from '@/components/Toast';
@@ -92,32 +93,42 @@ export default function HistoryPage() {
         )}
       </div>
 
-      {/* Tab Switcher com Apple iOS Glass */}
-      <div className="ios-glass-pill p-1 rounded-full grid grid-cols-2 gap-1">
+      {/* Tab Switcher com Apple iOS Glass & Framer Motion Sliding Pill */}
+      <div className="ios-glass-pill p-1 rounded-full grid grid-cols-2 gap-1 relative">
         <button
           type="button"
           onClick={() => handleTabChange('local')}
-          className={`py-2 px-3 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 active:scale-95 ${
-            activeTab === 'local'
-              ? 'bg-neutral-900 dark:bg-white/15 dark:border dark:border-white/20 text-white shadow-sm'
-              : 'text-phantom-charcoal hover:text-phantom-black'
-          }`}
+          className="relative py-2 px-3 rounded-full text-xs font-bold transition-colors flex items-center justify-center gap-1.5 active:scale-95 select-none"
         >
-          <Clock className="w-3.5 h-3.5 text-phantom-gold" />
-          <span>Minhas Trocas ({localOrders.length})</span>
+          {activeTab === 'local' && (
+            <motion.div
+              layoutId="historyTabPill"
+              className="absolute inset-0 bg-neutral-900 dark:bg-white/15 dark:border dark:border-white/20 rounded-full shadow-sm"
+              transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+            />
+          )}
+          <span className={`relative z-10 flex items-center justify-center gap-1.5 ${activeTab === 'local' ? 'text-white' : 'text-phantom-charcoal hover:text-phantom-black'}`}>
+            <Clock className="w-3.5 h-3.5 text-phantom-gold" />
+            <span>Minhas Trocas ({localOrders.length})</span>
+          </span>
         </button>
 
         <button
           type="button"
           onClick={() => handleTabChange('global')}
-          className={`py-2 px-3 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 active:scale-95 ${
-            activeTab === 'global'
-              ? 'bg-neutral-900 dark:bg-white/15 dark:border dark:border-white/20 text-white shadow-sm'
-              : 'text-phantom-charcoal hover:text-phantom-black'
-          }`}
+          className="relative py-2 px-3 rounded-full text-xs font-bold transition-colors flex items-center justify-center gap-1.5 active:scale-95 select-none"
         >
-          <Globe className="w-3.5 h-3.5 text-phantom-gold" />
-          <span>Feed Global</span>
+          {activeTab === 'global' && (
+            <motion.div
+              layoutId="historyTabPill"
+              className="absolute inset-0 bg-neutral-900 dark:bg-white/15 dark:border dark:border-white/20 rounded-full shadow-sm"
+              transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+            />
+          )}
+          <span className={`relative z-10 flex items-center justify-center gap-1.5 ${activeTab === 'global' ? 'text-white' : 'text-phantom-charcoal hover:text-phantom-black'}`}>
+            <Globe className="w-3.5 h-3.5 text-phantom-gold" />
+            <span>Feed Global</span>
+          </span>
         </button>
       </div>
 
@@ -140,11 +151,15 @@ export default function HistoryPage() {
           </div>
         ) : (
           <div className="flex flex-col gap-2.5">
-            {localOrders.map((order) => (
-              <div
+            {localOrders.map((order, idx) => (
+              <motion.div
                 key={order.shiftId}
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-15px' }}
+                transition={{ duration: 0.25, ease: 'easeOut', delay: Math.min(idx * 0.03, 0.2) }}
                 onClick={() => router.push(`/tracker/${order.shiftId}`)}
-                className="bg-white border border-phantom-border rounded-2xl p-4 shadow-sm hover:border-phantom-gold/60 cursor-pointer transition-all"
+                className="bg-white dark:bg-phantom-surface border border-phantom-border rounded-2xl p-4 shadow-sm hover:border-phantom-gold/60 cursor-pointer transition-all active:scale-[0.98]"
               >
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
@@ -217,7 +232,7 @@ export default function HistoryPage() {
                     />
                   </div>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
         )
@@ -229,9 +244,13 @@ export default function HistoryPage() {
       ) : (
         <div className="flex flex-col gap-2">
           {globalShifts.map((shift, idx) => (
-            <div
+            <motion.div
               key={idx}
-              className="bg-white border border-phantom-border rounded-2xl p-3 shadow-sm flex items-center justify-between"
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-15px' }}
+              transition={{ duration: 0.22, ease: 'easeOut', delay: Math.min(idx * 0.02, 0.2) }}
+              className="bg-white dark:bg-phantom-surface border border-phantom-border rounded-2xl p-3 shadow-sm flex items-center justify-between"
             >
               <div className="flex items-center gap-2.5">
                 <div className="flex items-center -space-x-2">
@@ -263,10 +282,10 @@ export default function HistoryPage() {
                 </div>
               </div>
 
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20">
                 Liquidado
               </span>
-            </div>
+            </motion.div>
           ))}
         </div>
       )}

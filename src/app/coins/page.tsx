@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
 import { Search, Loader2, X } from 'lucide-react';
 import { CryptoIcon } from '@/components/CryptoIcon';
 import { getCoinIconUrl } from '@/lib/constants';
@@ -135,12 +136,16 @@ export default function CoinsPage() {
           </div>
 
           <div className="flex flex-col gap-2">
-            {filteredCoins.map((coin) => {
+            {filteredCoins.map((coin, index) => {
               const primaryNet = coin.networks[0] || 'mainnet';
               return (
-                <div
+                <motion.div
                   key={coin.coin}
-                  className="bg-white/85 backdrop-blur-sm border border-phantom-border/80 rounded-2xl p-3.5 shadow-sm flex items-center justify-between hover:border-phantom-gold/60 transition-colors"
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-20px' }}
+                  transition={{ duration: 0.28, ease: 'easeOut', delay: Math.min(index * 0.02, 0.2) }}
+                  className="bg-white/85 dark:bg-phantom-surface backdrop-blur-sm border border-phantom-border/80 rounded-2xl p-3.5 shadow-sm flex items-center justify-between hover:border-phantom-gold/60 transition-colors"
                 >
                   <div className="flex items-center gap-3">
                     <img
@@ -172,7 +177,7 @@ export default function CoinsPage() {
                     <button
                       type="button"
                       onClick={() => router.push('/')}
-                      className="ios-glass-button-primary text-white font-extrabold text-xs px-4 py-1.5 rounded-full shadow-sm"
+                      className="ios-glass-button-primary text-white font-extrabold text-xs px-4 py-1.5 rounded-full shadow-sm active:scale-95 transition-transform"
                     >
                       Trocar
                     </button>
@@ -180,7 +185,7 @@ export default function CoinsPage() {
                       {coin.networks.length} {coin.networks.length > 1 ? 'redes' : 'rede'}
                     </span>
                   </div>
-                </div>
+                </motion.div>
               );
             })}
           </div>
