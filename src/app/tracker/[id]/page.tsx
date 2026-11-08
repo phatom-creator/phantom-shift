@@ -12,6 +12,7 @@ import {
   Loader2,
   Check,
   AlertCircle,
+  Copy,
 } from 'lucide-react';
 import { showToast } from '@/components/Toast';
 import { saveStoredShift } from '@/lib/storage';
@@ -25,6 +26,18 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
   const [shift, setShift] = useState<ShiftDetails | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [copiedDestination, setCopiedDestination] = useState(false);
+
+  async function copyDestination(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedDestination(true);
+      showToast('Carteira de destino copiada com sucesso!', 'success');
+      setTimeout(() => setCopiedDestination(false), 2500);
+    } catch {
+      showToast('Erro ao copiar carteira.', 'error');
+    }
+  }
 
   async function loadShift(showManualFeedback = false) {
     if (showManualFeedback) setIsRefreshing(true);
@@ -350,19 +363,41 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
           </span>
         </div>
 
-        <div className="flex justify-between items-center">
-          <span className="text-phantom-muted">Destino:</span>
-          <span className="font-mono text-[11px] text-phantom-charcoal max-w-[180px] truncate">
-            {shift.settleAddress}
-          </span>
-        </div>
-
         {shift.networkFeeUsd && (
           <div className="flex justify-between">
             <span className="text-phantom-muted">Taxa de Rede Blockchain:</span>
             <span className="font-semibold text-phantom-charcoal">≈ ${shift.networkFeeUsd}</span>
           </div>
         )}
+
+        <div className="pt-2 border-t border-phantom-border/60 flex flex-col gap-1.5">
+          <div className="flex items-center justify-between">
+            <span className="text-phantom-muted text-[11px] font-medium">
+              Carteira de Destino ({shift.settleCoin.toUpperCase()} • {shift.settleNetwork}):
+            </span>
+            <button
+              type="button"
+              onClick={() => copyDestination(shift.settleAddress)}
+              className="inline-flex items-center gap-1 text-[11px] font-bold text-phantom-gold hover:opacity-80 transition-opacity px-2 py-0.5 rounded-md hover:bg-phantom-inset"
+              title="Copiar carteira de destino completa"
+            >
+              {copiedDestination ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-emerald-500" />
+                  <span className="text-emerald-500">Copiada</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>Copiar Carteira</span>
+                </>
+              )}
+            </button>
+          </div>
+          <div className="bg-phantom-inset border border-phantom-border/70 rounded-xl p-2.5 font-mono text-[11px] text-phantom-black break-all select-all leading-relaxed shadow-inner">
+            {shift.settleAddress}
+          </div>
+        </div>
       </div>
 
       {/* Action Buttons com acabamento Apple iOS Glass */}

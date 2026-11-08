@@ -2,7 +2,7 @@
 
 import { useState, useEffect, use } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Copy, Clock, ExternalLink, HelpCircle, Loader2, AlertTriangle, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Copy, Check, Clock, ExternalLink, HelpCircle, Loader2, AlertTriangle, AlertCircle } from 'lucide-react';
 import { QrCode } from '@/components/QrCode';
 import { showToast } from '@/components/Toast';
 import { getSupportChatUrl } from '@/lib/constants';
@@ -15,6 +15,7 @@ export default function DepositPage({ params }: { params: Promise<{ id: string }
   const [shift, setShift] = useState<ShiftDetails | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [remainingSeconds, setRemainingSeconds] = useState(0);
+  const [copiedDestination, setCopiedDestination] = useState(false);
 
   // Fetch shift details
   useEffect(() => {
@@ -271,11 +272,37 @@ export default function DepositPage({ params }: { params: Promise<{ id: string }
           </span>
         </div>
 
-        <div className="flex justify-between items-center">
-          <span className="text-phantom-muted">Carteira de Destino:</span>
-          <span className="font-mono text-[11px] text-phantom-charcoal max-w-[190px] truncate">
+        <div className="pt-2 border-t border-phantom-border/60 flex flex-col gap-1.5">
+          <div className="flex items-center justify-between">
+            <span className="text-phantom-muted text-[11px] font-medium">
+              Carteira de Destino ({shift.settleCoin.toUpperCase()} • {shift.settleNetwork}):
+            </span>
+            <button
+              type="button"
+              onClick={async () => {
+                await copyToClipboard(shift.settleAddress, 'Carteira de destino');
+                setCopiedDestination(true);
+                setTimeout(() => setCopiedDestination(false), 2500);
+              }}
+              className="inline-flex items-center gap-1 text-[11px] font-bold text-phantom-gold hover:opacity-80 transition-opacity px-2 py-0.5 rounded-md hover:bg-phantom-inset"
+              title="Copiar carteira de destino completa"
+            >
+              {copiedDestination ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-emerald-500" />
+                  <span className="text-emerald-500">Copiada</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>Copiar Carteira</span>
+                </>
+              )}
+            </button>
+          </div>
+          <div className="bg-phantom-inset border border-phantom-border/70 rounded-xl p-2.5 font-mono text-[11px] text-phantom-black break-all select-all leading-relaxed shadow-inner">
             {shift.settleAddress}
-          </span>
+          </div>
         </div>
       </div>
 
