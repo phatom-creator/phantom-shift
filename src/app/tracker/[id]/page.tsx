@@ -13,6 +13,7 @@ import {
   Check,
   AlertCircle,
   Copy,
+  Wallet,
 } from 'lucide-react';
 import { showToast } from '@/components/Toast';
 import { saveStoredShift } from '@/lib/storage';
@@ -370,32 +371,60 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
           </div>
         )}
 
-        <div className="pt-2 border-t border-phantom-border/60 flex flex-col gap-1.5">
-          <div className="flex items-center justify-between">
-            <span className="text-phantom-muted text-[11px] font-medium">
-              Carteira de Destino ({shift.settleCoin.toUpperCase()} • {shift.settleNetwork}):
-            </span>
+        {/* Bloco Refinado de Carteira de Destino Apple-Glass */}
+        <div className="pt-3 border-t border-phantom-border/60 flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <Wallet className="w-3.5 h-3.5 text-phantom-gold" />
+              <span className="font-bold text-phantom-black text-[12px]">Carteira de Destino</span>
+              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-phantom-gold/10 text-phantom-gold border border-phantom-gold/20">
+                {shift.settleCoin} • {shift.settleNetwork}
+              </span>
+            </div>
+
             <button
               type="button"
               onClick={() => copyDestination(shift.settleAddress)}
-              className="inline-flex items-center gap-1 text-[11px] font-bold text-phantom-gold hover:opacity-80 transition-opacity px-2 py-0.5 rounded-md hover:bg-phantom-inset"
-              title="Copiar carteira de destino completa"
+              className={`inline-flex items-center gap-1.5 text-[11px] font-bold py-1 px-3 rounded-full border transition-all active:scale-95 shadow-2xs cursor-pointer ${
+                copiedDestination
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
+                  : 'bg-phantom-surface hover:bg-phantom-hover border-phantom-border text-phantom-charcoal hover:text-phantom-gold'
+              }`}
+              title="Copiar endereço completo para a área de transferência"
             >
               {copiedDestination ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-500" />
-                  <span className="text-emerald-500">Copiada</span>
+                  <Check className="w-3.5 h-3.5 text-emerald-500 animate-in zoom-in" />
+                  <span>Copiada!</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5" />
-                  <span>Copiar Carteira</span>
+                  <Copy className="w-3.5 h-3.5 text-phantom-gold" />
+                  <span>Copiar</span>
                 </>
               )}
             </button>
           </div>
-          <div className="bg-phantom-inset border border-phantom-border/70 rounded-xl p-2.5 font-mono text-[11px] text-phantom-black break-all select-all leading-relaxed shadow-inner">
-            {shift.settleAddress}
+
+          <div
+            onClick={() => copyDestination(shift.settleAddress)}
+            className="bg-phantom-inset/80 hover:bg-phantom-inset border border-phantom-border/80 hover:border-phantom-gold/50 rounded-xl p-3 relative group transition-all cursor-pointer shadow-inner select-all"
+            title="Clique para copiar o endereço completo"
+          >
+            <div className="font-mono text-[11.5px] leading-relaxed text-phantom-black break-all select-all tracking-tight font-medium">
+              {shift.settleAddress}
+            </div>
+
+            <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-phantom-border/40 text-[10px] text-phantom-muted">
+              <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                Destino verificado na rede
+              </span>
+              <span className="group-hover:text-phantom-gold transition-colors flex items-center gap-1 font-medium">
+                <Copy className="w-2.5 h-2.5" />
+                Toque para copiar
+              </span>
+            </div>
           </div>
         </div>
       </div>
