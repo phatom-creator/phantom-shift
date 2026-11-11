@@ -65,9 +65,15 @@ export default function SwapPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [invertRotation, setInvertRotation] = useState(0);
 
-  // Check if settle coin requires memo
-  const requiresMemo =
-    coins.find((c) => c.coin.toLowerCase() === settleCoin.toLowerCase())?.hasMemo || false;
+  // Check if settle coin requires memo on the currently selected network
+  const requiresMemo = (() => {
+    const coinObj = coins.find((c) => c.coin.toLowerCase() === settleCoin.toLowerCase());
+    if (!coinObj) return false;
+    if (Array.isArray(coinObj.networksWithMemo) && coinObj.networksWithMemo.length > 0) {
+      return coinObj.networksWithMemo.some((n) => n.toLowerCase() === settleNetwork.toLowerCase());
+    }
+    return Boolean(coinObj.hasMemo && coinObj.networks.length === 1);
+  })();
 
   // Address validation
   const validation = settleAddress.trim()
