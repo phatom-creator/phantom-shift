@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { Search, X, ArrowRight } from 'lucide-react';
 import { getCoinIconUrl } from '@/lib/constants';
 import { useLanguage } from '@/context/LanguageContext';
+import { MemoTagBadge } from '@/components/MemoTutorialModal';
 import type { Coin } from '@/types';
 
 interface TokenModalProps {
@@ -270,9 +271,7 @@ export function TokenModal({
                             {coin.coin.toUpperCase()}
                           </span>
                           {coin.hasMemo && (
-                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">
-                              {t('memoRequired')}
-                            </span>
+                            <MemoTagBadge label={t('memoRequired')} />
                           )}
                         </div>
                         <div className="text-xs text-phantom-muted max-w-[180px] truncate">

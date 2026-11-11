@@ -24,6 +24,7 @@ import { getStoredRefunds, saveStoredShift } from '@/lib/storage';
 import { getCoinIconUrl } from '@/lib/constants';
 import { getRecommendedDepositAmount } from '@/lib/utils';
 import { useLanguage } from '@/context/LanguageContext';
+import { MemoTagBadge } from '@/components/MemoTutorialModal';
 import type { Coin, Pair, QuoteResponse, ShiftDetails } from '@/types';
 
 export default function SwapPage() {
@@ -603,9 +604,12 @@ export default function SwapPage() {
         {/* Memo / Destination Tag field if required */}
         {requiresMemo && (
           <div className="mt-2 pt-2 border-t border-phantom-border flex flex-col gap-1.5">
-            <div className="flex items-center gap-1 text-[11px] font-bold text-amber-800">
-              <AlertTriangle className="w-3.5 h-3.5" />
-              <span>{t('memoRequiredAlert')}</span>
+            <div className="flex items-center justify-between gap-1 text-[11px] font-bold text-amber-800 dark:text-amber-300">
+              <div className="flex items-center gap-1">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                <span>{t('memoRequiredAlert')}</span>
+              </div>
+              <MemoTagBadge />
             </div>
             <input
               type="text"

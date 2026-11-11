@@ -7,6 +7,7 @@ import { Search, Loader2, X } from 'lucide-react';
 import { CryptoIcon } from '@/components/CryptoIcon';
 import { getCoinIconUrl } from '@/lib/constants';
 import { useLanguage } from '@/context/LanguageContext';
+import { MemoTagBadge } from '@/components/MemoTutorialModal';
 import type { Coin } from '@/types';
 
 const KNOWN_L1_NETWORKS = new Set([
@@ -214,11 +215,7 @@ export default function CoinsPage() {
                         <span className="font-extrabold text-sm text-phantom-black">
                           {coin.coin.toUpperCase()}
                         </span>
-                        {coin.hasMemo && (
-                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">
-                            Tag/Memo
-                          </span>
-                        )}
+                        {coin.hasMemo && <MemoTagBadge />}
                       </div>
                       <div className="text-xs text-phantom-muted max-w-[170px] truncate">
                         {coin.name}
