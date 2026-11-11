@@ -44,7 +44,6 @@ export default function SwapPage() {
   const [depositNetwork, setDepositNetwork] = useState('bitcoin');
   const [depositAmount, setDepositAmount] = useState('0.0004');
   const isUserEditedAmountRef = useRef(false);
-  const isMinSelectedRef = useRef(false);
 
   const [settleCoin, setSettleCoin] = useState('usdt');
   const [settleNetwork, setSettleNetwork] = useState('tron');
@@ -100,12 +99,10 @@ export default function SwapPage() {
     else if (saved.evm) setRefundAddress(saved.evm);
   }, [depositCoin]);
 
-  // Refresh Pair & Calculate Estimate (suporta atualização em segundo plano)
-  const refreshRate = useCallback(async (isBackground = false) => {
+  // Refresh Pair & Calculate Estimate
+  const refreshRate = useCallback(async () => {
     setErrorMessage(null);
-    if (!isBackground) {
-      setIsCalculating(true);
-    }
+    setIsCalculating(true);
 
     try {
       const pairUrl = `/api/swap/pair?fromCoin=${depositCoin}&fromNetwork=${depositNetwork}&toCoin=${settleCoin}&toNetwork=${settleNetwork}`;
@@ -116,13 +113,8 @@ export default function SwapPage() {
         setPair(pairData);
 
         let cleanAmt = depositAmount.replace(',', '.');
-
-        // Se o usuário selecionou expressamente o valor mínimo, atualiza dinamicamente com o novo mínimo exato da rede
-        if (isMinSelectedRef.current && pairData.min) {
-          cleanAmt = pairData.min;
-          setDepositAmount(pairData.min);
-        } else if (!isUserEditedAmountRef.current && pairData.min) {
-          // Se o usuário ainda não editou nada, aplica o valor sugerido com margem de segurança
+        if (!isUserEditedAmountRef.current && pairData.min) {
+          // Valor inicial sugerido com margem recomendada (~6% acima)
           cleanAmt = getRecommendedDepositAmount(pairData.min);
           setDepositAmount(cleanAmt);
         }
@@ -176,26 +168,44 @@ export default function SwapPage() {
   // Debounce para digitação do usuário ou troca de moeda
   useEffect(() => {
     const timer = setTimeout(() => {
-      refreshRate(false);
+      refreshRate();
     }, 350);
     return () => clearTimeout(timer);
   }, [refreshRate]);
 
-  // Polling recorrente dinâmico a cada 10 segundos para cotações e limites em tempo real
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (!isSubmitting) {
-        refreshRate(true);
+  // Handler para clique no valor mínimo com busca fresca da cotação em tempo real
+  async function handleMinClick() {
+    isUserEditedAmountRef.current = true;
+    try {
+      const pairUrl = `/api/swap/pair?fromCoin=${depositCoin}&fromNetwork=${depositNetwork}&toCoin=${settleCoin}&toNetwork=${settleNetwork}&t=${Date.now()}`;
+      const pairRes = await fetch(pairUrl);
+      if (pairRes.ok) {
+        const freshPair: Pair = await pairRes.json();
+        setPair(freshPair);
+        if (freshPair.min) {
+          setDepositAmount(freshPair.min);
+          return;
+        }
       }
-    }, 10000);
+    } catch (e) {
+      console.warn('Erro ao consultar mínimo recente:', e);
+    }
+    if (pair?.min) {
+      setDepositAmount(pair.min);
+    }
+  }
 
-    return () => clearInterval(interval);
-  }, [refreshRate, isSubmitting]);
+  // Handler para clique no valor máximo
+  function handleMaxClick() {
+    isUserEditedAmountRef.current = true;
+    if (pair?.max) {
+      setDepositAmount(pair.max);
+    }
+  }
 
   // Invert coins with fluid rotation
   function handleInvert() {
     isUserEditedAmountRef.current = false;
-    isMinSelectedRef.current = false;
     setInvertRotation((prev) => prev + 180);
     setQuote(null);
     const tempC = depositCoin;
@@ -211,7 +221,6 @@ export default function SwapPage() {
     setQuote(null);
     if (isSelectingDeposit) {
       isUserEditedAmountRef.current = false;
-      isMinSelectedRef.current = false;
       setDepositCoin(coin.coin);
       setDepositNetwork(network);
     } else {
@@ -418,11 +427,7 @@ export default function SwapPage() {
                   {t('min')}:{' '}
                   <button
                     type="button"
-                    onClick={() => {
-                      isMinSelectedRef.current = true;
-                      isUserEditedAmountRef.current = true;
-                      setDepositAmount(pair.min);
-                    }}
+                    onClick={handleMinClick}
                     title={t('min')}
                     className="font-bold text-phantom-gold hover:underline cursor-pointer"
                   >
@@ -434,11 +439,7 @@ export default function SwapPage() {
                   {t('max')}:{' '}
                   <button
                     type="button"
-                    onClick={() => {
-                      isMinSelectedRef.current = false;
-                      isUserEditedAmountRef.current = true;
-                      setDepositAmount(pair.max);
-                    }}
+                    onClick={handleMaxClick}
                     title={t('max')}
                     className="font-bold text-phantom-gold hover:underline cursor-pointer"
                   >
@@ -487,7 +488,6 @@ export default function SwapPage() {
                 onChange={(e) => {
                   setDepositAmount(e.target.value);
                   isUserEditedAmountRef.current = true;
-                  isMinSelectedRef.current = false;
                 }}
                 placeholder="0.0"
                 className="w-full text-right text-2xl font-extrabold text-phantom-black bg-transparent outline-none tracking-tight placeholder:text-phantom-muted [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
@@ -583,11 +583,8 @@ export default function SwapPage() {
             <TrendingUp className="w-3.5 h-3.5 text-phantom-gold" />
             <span>{t('currentRate')}</span>
           </div>
-          <div className="font-mono font-bold text-phantom-black flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span>
-              1 {depositCoin.toUpperCase()} ≈ {parseFloat(pair.rate).toFixed(6)} {settleCoin.toUpperCase()}
-            </span>
+          <div className="font-mono font-bold text-phantom-black">
+            1 {depositCoin.toUpperCase()} ≈ {parseFloat(pair.rate).toFixed(6)} {settleCoin.toUpperCase()}
           </div>
         </div>
       )}
