@@ -38,12 +38,12 @@ export default function SwapPage() {
   const [isSelectingDeposit, setIsSelectingDeposit] = useState(true);
 
   // Selected Coins & Amounts
-  const [depositCoin, setDepositCoin] = useState('sol');
-  const [depositNetwork, setDepositNetwork] = useState('mainnet');
-  const [depositAmount, setDepositAmount] = useState('1.5');
+  const [depositCoin, setDepositCoin] = useState('btc');
+  const [depositNetwork, setDepositNetwork] = useState('bitcoin');
+  const [depositAmount, setDepositAmount] = useState('0.05');
 
-  const [settleCoin, setSettleCoin] = useState('usdc');
-  const [settleNetwork, setSettleNetwork] = useState('solana');
+  const [settleCoin, setSettleCoin] = useState('usdt');
+  const [settleNetwork, setSettleNetwork] = useState('tron');
   const [estimatedSettleAmount, setEstimatedSettleAmount] = useState('0');
 
   // Pair & Quote
@@ -660,9 +660,7 @@ export default function SwapPage() {
             <>
               <ArrowDownUp className="w-4 h-4 text-phantom-gold" />
               <span>
-                {isFixedRate
-                  ? `${t('fixedRate')} & ${t('swap')}`
-                  : `${t('startSwap')} ${depositCoin.toUpperCase()}`}
+                {isFixedRate ? t('actionFixedSwap') : t('actionVariableSwap')}
               </span>
             </>
           )}
