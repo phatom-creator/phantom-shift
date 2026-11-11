@@ -241,7 +241,7 @@ export default function HistoryPage() {
       ) : isLoadingGlobal ? (
         <div className="py-20 flex flex-col items-center justify-center text-center">
           <Loader2 className="w-8 h-8 animate-spin text-phantom-gold mb-3" />
-          <h3 className="font-extrabold text-phantom-black text-sm">Carregando swaps recentes...</h3>
+          <h3 className="font-extrabold text-phantom-black text-sm">{t('loadingRecentSwaps')}</h3>
         </div>
       ) : (
         <div className="flex flex-col gap-2">
@@ -285,7 +285,7 @@ export default function HistoryPage() {
               </div>
 
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20">
-                Liquidado
+                {t('settled')}
               </span>
             </motion.div>
           ))}

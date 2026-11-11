@@ -17,11 +17,13 @@ import {
 import { showToast } from '@/components/Toast';
 import { saveStoredShift } from '@/lib/storage';
 import { getExplorerUrl, getSupportChatUrl } from '@/lib/constants';
+import { useLanguage } from '@/context/LanguageContext';
 import type { ShiftDetails, ShiftStatus } from '@/types';
 
 export default function TrackerPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
+  const { t } = useLanguage();
 
   const [shift, setShift] = useState<ShiftDetails | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -118,7 +120,7 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
     return (
       <div className="py-20 flex flex-col items-center justify-center text-center">
         <Loader2 className="w-8 h-8 animate-spin text-phantom-gold mb-3" />
-        <h3 className="font-extrabold text-phantom-black text-base">Conectando ao rastreador...</h3>
+        <h3 className="font-extrabold text-phantom-black text-base">{t('connectingTracker')}</h3>
       </div>
     );
   }
@@ -127,13 +129,13 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
     return (
       <div className="bg-white border border-phantom-border rounded-3xl p-8 text-center shadow-sm my-6">
         <AlertCircle className="w-8 h-8 text-red-500 mx-auto mb-2" />
-        <h3 className="text-base font-extrabold text-red-700">Ordem não encontrada</h3>
+        <h3 className="text-base font-extrabold text-red-700">{t('orderNotFound')}</h3>
         <button
           type="button"
           onClick={() => router.push('/')}
           className="mt-4 ios-glass-button-primary text-white font-bold text-xs py-2.5 px-6 rounded-full shadow-sm active:scale-95 transition-all"
         >
-          Nova Troca
+          {t('startNewSwap')}
         </button>
       </div>
     );
@@ -149,7 +151,7 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
           className="flex items-center gap-1.5 text-xs font-bold text-phantom-charcoal hover:text-phantom-black ios-glass-pill px-3.5 py-1.5 rounded-full active:scale-95"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Voltar</span>
+          <span>{t('back')}</span>
         </button>
 
         <button
@@ -159,7 +161,7 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
           className="flex items-center gap-1.5 text-xs font-bold text-phantom-charcoal hover:text-phantom-black ios-glass-button-secondary px-3.5 py-1.5 rounded-full shadow-sm active:scale-95"
         >
           <RefreshCw className={`w-3.5 h-3.5 text-phantom-gold ${isRefreshing ? 'animate-spin' : ''}`} />
-          <span>Atualizar</span>
+          <span>{t('refresh')}</span>
         </button>
       </div>
 
@@ -184,10 +186,10 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
         </div>
 
         <h2 className="text-xl font-extrabold text-phantom-black tracking-tight">
-          {getStatusTitle(shift.status)}
+          {getStatusTitle(shift.status, t)}
         </h2>
         <p className="text-xs text-phantom-muted mt-1 max-w-[300px]">
-          {getStatusSubtitle(shift.status)}
+          {getStatusSubtitle(shift.status, t)}
         </p>
 
         <div className="flex items-center justify-center gap-2 mt-3.5">
@@ -196,7 +198,7 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
           </span>
           {shift.averageShiftSeconds && (
             <span className="text-[10px] text-phantom-muted font-medium">
-              Média da rede: {shift.averageShiftSeconds}s
+              {t('networkAverage')} {shift.averageShiftSeconds}s
             </span>
           )}
         </div>
@@ -205,7 +207,7 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
       {/* 4-Step Vertical Tracker */}
       <div className="bg-white border border-phantom-border rounded-3xl p-5 shadow-sm">
         <div className="text-[11px] font-extrabold uppercase tracking-wider text-phantom-muted mb-4">
-          Progresso da Transação
+          {t('txProgress')}
         </div>
 
         <div className="flex flex-col">
@@ -224,11 +226,11 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
               {currentStep > 1 ? <Check className="w-3.5 h-3.5" /> : '1'}
             </div>
             <div>
-              <div className="font-extrabold text-xs text-phantom-black">1. Depósito Efetuado</div>
+              <div className="font-extrabold text-xs text-phantom-black">{t('step1Title')}</div>
               <div className="text-[11px] text-phantom-muted mt-0.5">
                 {shift.status === 'waiting'
-                  ? 'Aguardando envio dos fundos...'
-                  : 'Depósito detectado na mempool!'}
+                  ? t('step1Waiting')
+                  : t('step1Detected')}
               </div>
               {shift.depositHash && (
                 <a
@@ -237,7 +239,7 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-[11px] font-bold text-phantom-gold hover:underline mt-1"
                 >
-                  <span>Ver Hash do Depósito na Blockchain</span>
+                  <span>{t('viewDepositHash')}</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
               )}
@@ -260,14 +262,14 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
             </div>
             <div>
               <div className="font-extrabold text-xs text-phantom-black">
-                2. Confirmações na Rede
+                {t('step2Title')}
               </div>
               <div className="text-[11px] text-phantom-muted mt-0.5">
                 {currentStep > 2
-                  ? 'Confirmações de blocos atingidas com sucesso.'
+                  ? t('step2Confirmed')
                   : currentStep === 2
-                  ? 'Recebendo confirmações dos blocos na rede...'
-                  : 'Aguardando detecção do depósito.'}
+                  ? t('step2Confirming')
+                  : t('step2Waiting')}
               </div>
             </div>
           </div>
@@ -288,14 +290,14 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
             </div>
             <div>
               <div className="font-extrabold text-xs text-phantom-black">
-                3. Processamento & Troca
+                {t('step3Title')}
               </div>
               <div className="text-[11px] text-phantom-muted mt-0.5">
                 {currentStep > 3
-                  ? 'Conversão realizada nos pools de liquidez descentralizada.'
+                  ? t('step3Done')
                   : currentStep === 3
-                  ? 'Realizando troca de criptoativos...'
-                  : 'Aguardando confirmações de segurança.'}
+                  ? t('step3Processing')
+                  : t('step3Waiting')}
               </div>
             </div>
           </div>
@@ -313,12 +315,12 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
             </div>
             <div>
               <div className="font-extrabold text-xs text-phantom-black">
-                4. Enviado para sua Carteira
+                {t('step4Title')}
               </div>
               <div className="text-[11px] text-phantom-muted mt-0.5">
                 {shift.status === 'settled'
-                  ? 'Fundos transferidos com sucesso para sua carteira!'
-                  : 'Aguardando conclusão das etapas anteriores.'}
+                  ? t('step4Done')
+                  : t('step4Waiting')}
               </div>
               {shift.settleHash && (
                 <a
@@ -327,7 +329,7 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 hover:underline mt-1"
                 >
-                  <span>Ver Hash da Entrega na Blockchain</span>
+                  <span>{t('viewSettleHash')}</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
               )}
@@ -336,43 +338,25 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
         </div>
       </div>
 
-      {/* Network Issue Alert if any */}
-      {shift.issue && (
-        <div className="bg-red-50 border border-red-200 rounded-2xl p-3.5 text-xs text-red-800 flex items-start gap-2">
-          <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
-          <div>
-            <div className="font-bold mb-0.5">Aviso da Rede:</div>
-            <div>{shift.issue}</div>
-          </div>
-        </div>
-      )}
-
       {/* Details Card */}
       <div className="bg-white border border-phantom-border rounded-2xl p-4 shadow-sm flex flex-col gap-2.5 text-xs">
         <div className="flex justify-between">
-          <span className="text-phantom-muted">Enviado:</span>
+          <span className="text-phantom-muted">{t('sentLabel')}</span>
           <span className="font-bold text-phantom-black">
             {shift.depositAmount} {shift.depositCoin.toUpperCase()} ({shift.depositNetwork})
           </span>
         </div>
 
         <div className="flex justify-between">
-          <span className="text-phantom-muted">Recebido na Carteira:</span>
+          <span className="text-phantom-muted">{t('receivedInWalletLabel')}</span>
           <span className="font-bold text-emerald-700">
             {shift.settleAmount} {shift.settleCoin.toUpperCase()} ({shift.settleNetwork})
           </span>
         </div>
 
-        {shift.networkFeeUsd && (
-          <div className="flex justify-between">
-            <span className="text-phantom-muted">Taxa de Rede Blockchain:</span>
-            <span className="font-semibold text-phantom-charcoal">≈ ${shift.networkFeeUsd}</span>
-          </div>
-        )}
-
         <div className="pt-2 border-t border-phantom-border/60 flex flex-col gap-1.5">
           <div className="flex justify-between items-center">
-            <span className="text-phantom-muted">Destino:</span>
+            <span className="text-phantom-muted">{t('destinationLabel')}</span>
             <button
               type="button"
               onClick={() => copyDestination(shift.settleAddress)}
@@ -381,12 +365,12 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
               {copiedDestination ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-emerald-500" />
-                  <span className="text-emerald-500">Copiada</span>
+                  <span className="text-emerald-500">{t('copied')}</span>
                 </>
               ) : (
                 <>
                   <Copy className="w-3.5 h-3.5" />
-                  <span>Copiar Carteira</span>
+                  <span>{t('copyWallet')}</span>
                 </>
               )}
             </button>
@@ -404,7 +388,7 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
           onClick={() => router.push('/')}
           className="w-full ios-glass-button-primary text-white font-extrabold text-sm py-4 px-4 rounded-full"
         >
-          Iniciar Novo Câmbio
+          {t('startNewSwap')}
         </button>
 
         <a
@@ -414,7 +398,7 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
           className="w-full ios-glass-button-secondary text-phantom-charcoal font-bold text-xs py-3 px-4 rounded-full flex items-center justify-center gap-1.5"
         >
           <HelpCircle className="w-3.5 h-3.5 text-phantom-gold" />
-          <span>Suporte & Central de Ajuda</span>
+          <span>{t('supportAndHelp')}</span>
           <ExternalLink className="w-3 h-3 opacity-60" />
         </a>
       </div>
@@ -422,48 +406,46 @@ export default function TrackerPage({ params }: { params: Promise<{ id: string }
   );
 }
 
-function getStatusTitle(status: ShiftStatus): string {
+function getStatusTitle(status: ShiftStatus, t: (k: string) => string): string {
   switch (status) {
     case 'waiting':
-      return 'Aguardando Envio';
+      return t('statusWaitingTitle');
     case 'pending':
-      return 'Depósito Detectado';
+      return t('statusPendingTitle');
     case 'processing':
-      return 'Convertendo Ativos';
     case 'settling':
-      return 'Enviando para Carteira';
+      return t('statusProcessingTitle');
     case 'settled':
-      return 'Troca Concluída!';
+      return t('statusSettledTitle');
     case 'refund':
     case 'refunding':
     case 'refunded':
-      return 'Reembolso Efetuado';
+      return t('statusRefundedTitle');
     case 'expired':
-      return 'Ordem Expirada';
+      return t('statusExpiredTitle');
     default:
-      return 'Em Processamento';
+      return t('statusFailedTitle');
   }
 }
 
-function getStatusSubtitle(status: ShiftStatus): string {
+function getStatusSubtitle(status: ShiftStatus, t: (k: string) => string): string {
   switch (status) {
     case 'waiting':
-      return 'Por favor, realize a transferência para o endereço de depósito informado.';
+      return t('statusWaitingSub');
     case 'pending':
-      return 'Identificamos sua transferência na blockchain. Aguardando confirmações de segurança.';
+      return t('statusPendingSub');
     case 'processing':
-      return 'Seus ativos estão sendo convertidos com a menor taxa do mercado.';
     case 'settling':
-      return 'Criptomoedas adquiridas estão a caminho da sua carteira de destino.';
+      return t('statusProcessingSub');
     case 'settled':
-      return 'A transação foi confirmada e entregue com sucesso à sua carteira.';
+      return t('statusSettledSub');
     case 'refund':
     case 'refunding':
     case 'refunded':
-      return 'O depósito foi estornado para a carteira de reembolso configurada.';
+      return t('statusRefundedSub');
     case 'expired':
-      return 'O tempo de garantia da cotação expirou antes da chegada dos fundos.';
+      return t('statusExpiredSub');
     default:
-      return 'Acompanhando a rede em tempo real.';
+      return t('statusFailedSub');
   }
 }

@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage, SUPPORTED_LANGUAGES, SupportedLanguage } from '@/context/LanguageContext';
 
 export function LanguageSelector() {
-  const { language, setLanguage, currentLanguageInfo } = useLanguage();
+  const { language, setLanguage, currentLanguageInfo, t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -53,7 +53,7 @@ export function LanguageSelector() {
         onClick={() => setIsOpen((prev) => !prev)}
         aria-expanded={isOpen}
         aria-haspopup="true"
-        aria-label="Selecionar Idioma"
+        aria-label={t('selectLanguage')}
         className="flex items-center gap-1.5 px-2.5 py-1 rounded-full ios-glass-pill text-[11px] font-semibold text-phantom-charcoal hover:scale-105 active:scale-95 transition-all cursor-pointer select-none"
       >
         <Globe className="w-3.5 h-3.5 text-phantom-muted dark:text-neutral-300" />
@@ -71,7 +71,7 @@ export function LanguageSelector() {
             className="absolute right-0 mt-2 w-52 rounded-2xl ios-glass-menu p-1.5 z-50 overflow-hidden focus:outline-none"
           >
             <div className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-phantom-muted/80 border-b border-black/5 dark:border-white/10 mb-1 flex items-center justify-between">
-              <span>{currentLanguageInfo.name === 'Português' ? 'Idioma' : 'Language'}</span>
+              <span>{t('language')}</span>
             </div>
 
             <div className="flex flex-col gap-0.5">

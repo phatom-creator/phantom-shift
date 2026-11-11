@@ -179,7 +179,7 @@ export default function CoinsPage() {
         <div className="py-20 flex flex-col items-center justify-center text-center">
           <Loader2 className="w-8 h-8 animate-spin text-phantom-gold mb-3" />
           <h3 className="font-extrabold text-phantom-black text-sm">
-            Sincronizando catálogo de ativos multichain...
+            {t('syncingCoins')}
           </h3>
         </div>
       ) : (
@@ -229,10 +229,10 @@ export default function CoinsPage() {
                       onClick={() => router.push('/')}
                       className="ios-glass-button-primary text-white font-extrabold text-xs px-4 py-1.5 rounded-full shadow-sm active:scale-95 transition-transform"
                     >
-                      Trocar
+                      {t('swapAction')}
                     </button>
                     <span className="text-[10px] text-phantom-muted">
-                      {coin.networks.length} {coin.networks.length > 1 ? 'redes' : 'rede'}
+                      {coin.networks.length} {coin.networks.length > 1 ? t('networkPlural') : t('networkSingular')}
                     </span>
                   </div>
                 </motion.div>

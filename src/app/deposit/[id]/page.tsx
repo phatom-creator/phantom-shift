@@ -6,11 +6,13 @@ import { ArrowLeft, Copy, Check, Clock, ExternalLink, HelpCircle, Loader2, Alert
 import { QrCode } from '@/components/QrCode';
 import { showToast } from '@/components/Toast';
 import { getSupportChatUrl } from '@/lib/constants';
+import { useLanguage } from '@/context/LanguageContext';
 import type { ShiftDetails } from '@/types';
 
 export default function DepositPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
+  const { t } = useLanguage();
 
   const [shift, setShift] = useState<ShiftDetails | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -96,8 +98,8 @@ export default function DepositPage({ params }: { params: Promise<{ id: string }
     return (
       <div className="py-20 flex flex-col items-center justify-center text-center">
         <Loader2 className="w-8 h-8 animate-spin text-phantom-gold mb-3" />
-        <h3 className="font-extrabold text-phantom-black text-base">Carregando dados da ordem...</h3>
-        <p className="text-xs text-phantom-muted mt-1">Consultando nós da rede descentralizada...</p>
+        <h3 className="font-extrabold text-phantom-black text-base">{t('loadingOrderData')}</h3>
+        <p className="text-xs text-phantom-muted mt-1">{t('queryingNodes')}</p>
       </div>
     );
   }
@@ -106,16 +108,16 @@ export default function DepositPage({ params }: { params: Promise<{ id: string }
     return (
       <div className="bg-white border border-phantom-border rounded-3xl p-8 text-center shadow-sm my-6">
         <AlertCircle className="w-8 h-8 text-red-500 mx-auto mb-2" />
-        <h3 className="text-base font-extrabold text-red-700">Ordem não encontrada</h3>
+        <h3 className="text-base font-extrabold text-red-700">{t('orderNotFound')}</h3>
         <p className="text-xs text-phantom-muted mt-1 mb-5">
-          Não conseguimos localizar os dados deste swap. Verifique o ID fornecido.
+          {t('orderNotFoundDesc')}
         </p>
         <button
           type="button"
           onClick={() => router.push('/')}
           className="ios-glass-button-primary text-white font-bold text-xs py-2.5 px-6 rounded-full shadow-sm active:scale-95 transition-all"
         >
-          Iniciar Nova Troca
+          {t('startNewSwap')}
         </button>
       </div>
     );
@@ -131,17 +133,17 @@ export default function DepositPage({ params }: { params: Promise<{ id: string }
           className="flex items-center gap-1 text-xs font-bold text-phantom-charcoal hover:text-phantom-black bg-white border border-phantom-border px-3 py-1.5 rounded-full shadow-sm"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Voltar</span>
+          <span>{t('back')}</span>
         </button>
 
         <div className="flex items-center gap-1.5">
-          <span className="text-[11px] text-phantom-muted">Ordem:</span>
+          <span className="text-[11px] text-phantom-muted">{t('order')}:</span>
           <span className="font-mono text-xs font-bold text-phantom-black">#{shift.id}</span>
           <button
             type="button"
-            onClick={() => copyToClipboard(shift.id, 'ID da ordem')}
+            onClick={() => copyToClipboard(shift.id, t('order'))}
             className="text-phantom-gold hover:text-phantom-black p-1"
-            title="Copiar ID"
+            title={t('copyId')}
           >
             <Copy className="w-3.5 h-3.5" />
           </button>
@@ -163,15 +165,15 @@ export default function DepositPage({ params }: { params: Promise<{ id: string }
             />
             <span className="text-xs font-extrabold uppercase text-phantom-black">
               {shift.status === 'waiting'
-                ? 'Aguardando Depósito'
+                ? t('waitingDeposit')
                 : shift.status === 'pending'
-                ? 'Depósito Detectado'
+                ? t('depositDetected')
                 : shift.status}
             </span>
           </div>
 
           <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-phantom-gold/20 text-phantom-charcoal border border-phantom-gold/40">
-            {shift.type === 'fixed' ? 'Taxa Garantida' : 'Taxa Variável'}
+            {shift.type === 'fixed' ? t('guaranteedRate') : t('variableRate')}
           </span>
         </div>
 
@@ -179,7 +181,7 @@ export default function DepositPage({ params }: { params: Promise<{ id: string }
           <div className="bg-phantom-inset rounded-xl p-2.5 flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs text-phantom-charcoal font-semibold">
               <Clock className="w-3.5 h-3.5 text-phantom-gold" />
-              <span>Tempo restante da cotação:</span>
+              <span>{t('rateTimeRemaining')}</span>
             </div>
             <div
               className={`font-mono text-sm font-extrabold ${
@@ -196,17 +198,16 @@ export default function DepositPage({ params }: { params: Promise<{ id: string }
       <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-start gap-2.5">
         <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
         <div className="text-xs text-amber-900 leading-relaxed">
-          <strong>Atenção à rede de envio:</strong> Envie somente{' '}
-          <strong>{shift.depositCoin.toUpperCase()}</strong> através da rede{' '}
-          <strong>{shift.depositNetwork.toUpperCase()}</strong>. O envio por outra rede poderá
-          resultar em perda irrecuperável.
+          <strong>{t('networkWarningTitle')}</strong> {t('networkWarningDesc')} (
+          <strong>{shift.depositCoin.toUpperCase()}</strong> •{' '}
+          <strong>{shift.depositNetwork.toUpperCase()}</strong>)
         </div>
       </div>
 
       {/* QR Code & Deposit Address Card (100% LOCAL QR CODE) */}
       <div className="bg-white border border-phantom-border rounded-3xl p-5 shadow-sm text-center flex flex-col items-center gap-4">
         <span className="text-[11px] font-extrabold uppercase tracking-wider text-phantom-muted">
-          Endereço para Depósito
+          {t('depositAddressTitle')}
         </span>
 
         {/* 100% LOCAL PRIVACY PRESERVED QR CODE */}
@@ -221,11 +222,11 @@ export default function DepositPage({ params }: { params: Promise<{ id: string }
 
         <button
           type="button"
-          onClick={() => copyToClipboard(shift.depositAddress || '', 'Endereço')}
+          onClick={() => copyToClipboard(shift.depositAddress || '', t('depositAddressTitle'))}
           className="w-full ios-glass-button-primary text-white font-bold text-xs py-3.5 px-4 rounded-full flex items-center justify-center gap-2"
         >
           <Copy className="w-4 h-4 text-phantom-gold" />
-          <span>Copiar Endereço de Depósito</span>
+          <span>{t('copyDepositAddress')}</span>
         </button>
 
         {/* Memo / Tag if present */}
@@ -233,14 +234,14 @@ export default function DepositPage({ params }: { params: Promise<{ id: string }
           <div className="w-full bg-red-50 border border-red-200 rounded-xl p-3 text-left">
             <div className="flex items-center justify-between mb-1">
               <span className="text-[10px] font-extrabold text-red-800 uppercase">
-                MEMO / DESTINATION TAG (OBRIGATÓRIO)
+                {t('memoRequiredHeader')}
               </span>
               <button
                 type="button"
                 onClick={() => copyToClipboard(shift.depositMemo || '', 'Memo')}
                 className="text-[11px] font-bold text-red-800 hover:underline"
               >
-                Copiar Memo
+                {t('copyMemo')}
               </button>
             </div>
             <div className="font-mono text-sm font-extrabold text-red-950 break-all">
@@ -252,33 +253,33 @@ export default function DepositPage({ params }: { params: Promise<{ id: string }
 
       {/* Order Summary Details */}
       <div className="bg-white border border-phantom-border rounded-2xl p-4 shadow-sm flex flex-col gap-2.5 text-xs">
-        <div className="font-extrabold text-phantom-black text-sm mb-1">Resumo da Troca</div>
+        <div className="font-extrabold text-phantom-black text-sm mb-1">{t('swapSummary')}</div>
 
         <div className="flex justify-between">
-          <span className="text-phantom-muted">Você deve enviar:</span>
+          <span className="text-phantom-muted">{t('youMustSend')}</span>
           <span className="font-extrabold text-phantom-black">
             {shift.depositAmount
               ? `${shift.depositAmount} ${shift.depositCoin.toUpperCase()}`
-              : `Qualquer valor válido (${shift.depositMin || ''} - ${shift.depositMax || ''})`}
+              : `${t('anyValidAmount')} (${shift.depositMin || ''} - ${shift.depositMax || ''})`}
           </span>
         </div>
 
         <div className="flex justify-between">
-          <span className="text-phantom-muted">Você receberá:</span>
+          <span className="text-phantom-muted">{t('youWillReceive')}</span>
           <span className="font-extrabold text-emerald-700">
             {shift.settleAmount
               ? `≈ ${shift.settleAmount} ${shift.settleCoin.toUpperCase()}`
-              : 'Calculado no momento do depósito'}
+              : t('calculatedAtDeposit')}
           </span>
         </div>
 
         <div className="pt-2 border-t border-phantom-border/60 flex flex-col gap-1.5">
           <div className="flex justify-between items-center">
-            <span className="text-phantom-muted">Carteira de Destino:</span>
+            <span className="text-phantom-muted">{t('destinationWallet')}</span>
             <button
               type="button"
               onClick={async () => {
-                await copyToClipboard(shift.settleAddress, 'Carteira de destino');
+                await copyToClipboard(shift.settleAddress, t('destinationWallet'));
                 setCopiedDestination(true);
                 setTimeout(() => setCopiedDestination(false), 2500);
               }}
@@ -287,12 +288,12 @@ export default function DepositPage({ params }: { params: Promise<{ id: string }
               {copiedDestination ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-emerald-500" />
-                  <span className="text-emerald-500">Copiada</span>
+                  <span className="text-emerald-500">{t('copied')}</span>
                 </>
               ) : (
                 <>
                   <Copy className="w-3.5 h-3.5" />
-                  <span>Copiar Carteira</span>
+                  <span>{t('copyWallet')}</span>
                 </>
               )}
             </button>
@@ -311,7 +312,7 @@ export default function DepositPage({ params }: { params: Promise<{ id: string }
           className="w-full ios-glass-button-primary text-white font-extrabold text-sm py-4 px-4 rounded-full flex items-center justify-center gap-2"
         >
           <Clock className="w-4 h-4 text-phantom-gold" />
-          <span>Acompanhar Status ao Vivo</span>
+          <span>{t('trackLiveStatus')}</span>
         </button>
 
         <a
@@ -321,7 +322,7 @@ export default function DepositPage({ params }: { params: Promise<{ id: string }
           className="w-full ios-glass-button-secondary text-phantom-charcoal font-bold text-xs py-3 px-4 rounded-full flex items-center justify-center gap-1.5"
         >
           <HelpCircle className="w-3.5 h-3.5 text-phantom-gold" />
-          <span>Suporte & Central de Ajuda</span>
+          <span>{t('supportAndHelp')}</span>
           <ExternalLink className="w-3 h-3 opacity-60" />
         </a>
       </div>
