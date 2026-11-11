@@ -3,6 +3,9 @@ export interface Coin {
   name: string;
   networks: string[];
   hasMemo: boolean;
+  mainnet?: string;
+  fixedOnly?: boolean | string[];
+  variableOnly?: boolean | string[];
   networksWithMemo?: string[];
   depositVariableOnly?: boolean | string[];
   settleVariableOnly?: boolean | string[];

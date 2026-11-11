@@ -19,19 +19,44 @@ interface TokenModalProps {
 
 const QUICK_NETWORKS: Record<string, string> = {
   all: 'Todas as Redes',
-  mainnet: 'Nativas',
-  solana: 'Solana',
+  native: 'Nativas (L1)',
+  bitcoin: 'Bitcoin',
   ethereum: 'Ethereum',
+  solana: 'Solana',
+  tron: 'Tron',
+  bsc: 'BNB Chain',
   arbitrum: 'Arbitrum',
   polygon: 'Polygon',
-  bsc: 'BNB Chain',
-  tron: 'Tron',
 };
+
+const KNOWN_L1_NETWORKS = new Set([
+  'bitcoin', 'ethereum', 'solana', 'litecoin', 'doge', 'monero', 'ripple',
+  'cardano', 'tron', 'bsc', 'avalanche', 'near', 'ton', 'aptos', 'sui',
+  'kaspa', 'polkadot', 'bitcoincash', 'dash', 'zcash', 'cosmos', 'stellar',
+  'kava', 'tezos', 'fantom', 'algorand', 'ravencoin', 'rootstock', 'starknet',
+  'cronos', 'zksyncera', 'base', 'arbitrum', 'polygon', 'optimism',
+]);
+
+function isNativeL1Coin(coin: Coin): boolean {
+  if (coin.mainnet) return true;
+  const cLow = coin.coin.toLowerCase();
+  return coin.networks.some((n) => {
+    const nLow = n.toLowerCase();
+    return nLow === cLow || (KNOWN_L1_NETWORKS.has(cLow) && (nLow === 'mainnet' || nLow === cLow));
+  });
+}
+
+const POPULAR_TICKERS = [
+  'BTC', 'ETH', 'SOL', 'USDT', 'USDC', 'BNB', 'TRX', 'XRP', 'DOGE', 'ADA',
+  'AVAX', 'SUI', 'LTC', 'NEAR', 'BCH', 'XMR', 'TON', 'DOT', 'LINK', 'DAI'
+];
+const POPULAR_INDEX_MAP = new Map(POPULAR_TICKERS.map((ticker, idx) => [ticker, idx]));
 
 export function TokenModal({
   isOpen,
   title,
   coins,
+  forDeposit,
   onSelect,
   onClose,
 }: TokenModalProps) {
@@ -44,13 +69,14 @@ export function TokenModal({
 
   const quickNetworks: Record<string, string> = {
     all: t('allNetworks'),
-    mainnet: t('native'),
-    solana: 'Solana',
+    native: t('native'),
+    bitcoin: 'Bitcoin',
     ethereum: 'Ethereum',
+    solana: 'Solana',
+    tron: 'Tron',
+    bsc: 'BNB Chain',
     arbitrum: 'Arbitrum',
     polygon: 'Polygon',
-    bsc: 'BNB Chain',
-    tron: 'Tron',
   };
 
   useEffect(() => {
@@ -81,20 +107,47 @@ export function TokenModal({
   const filteredCoins = useMemo(() => {
     let result = coins;
 
+    // Busca textual inteligente: busca por símbolo, nome ou contractAddress
     if (search.trim()) {
       const q = search.trim().toLowerCase();
-      result = result.filter(
-        (c) => c.coin.toLowerCase().includes(q) || c.name.toLowerCase().includes(q)
-      );
+      result = result.filter((c) => {
+        if (c.coin.toLowerCase().includes(q) || c.name.toLowerCase().includes(q)) {
+          return true;
+        }
+        if (c.tokenDetails) {
+          return Object.values(c.tokenDetails).some(
+            (td) => td?.contractAddress && td.contractAddress.toLowerCase().includes(q)
+          );
+        }
+        return false;
+      });
     }
 
+    // Filtro por rede / categoria
     if (selectedNetwork !== 'all') {
-      result = result.filter((c) =>
-        c.networks.some((n) => n.toLowerCase() === selectedNetwork.toLowerCase())
-      );
+      if (selectedNetwork === 'native') {
+        result = result.filter(isNativeL1Coin);
+      } else {
+        result = result.filter((c) =>
+          c.networks.some((n) => n.toLowerCase() === selectedNetwork.toLowerCase())
+        );
+      }
     }
 
-    return result.sort((a, b) => a.coin.length - b.coin.length || a.coin.localeCompare(b.coin));
+    // Ordenação de alta relevância: Moedas Top do mercado primeiro, seguidas por ordem alfabética
+    return [...result].sort((a, b) => {
+      const idxA = POPULAR_INDEX_MAP.has(a.coin.toUpperCase())
+        ? POPULAR_INDEX_MAP.get(a.coin.toUpperCase())!
+        : 999;
+      const idxB = POPULAR_INDEX_MAP.has(b.coin.toUpperCase())
+        ? POPULAR_INDEX_MAP.get(b.coin.toUpperCase())!
+        : 999;
+
+      if (idxA !== idxB) {
+        return idxA - idxB;
+      }
+      return a.coin.localeCompare(b.coin);
+    });
   }, [coins, search, selectedNetwork]);
 
   if (!mounted || !isOpen) return null;
@@ -187,10 +240,10 @@ export function TokenModal({
           ) : (
             filteredCoins.map((coin) => {
               const displayNetworks =
-                selectedNetwork !== 'all' && coin.networks.includes(selectedNetwork)
+                selectedNetwork !== 'all' && selectedNetwork !== 'native' && coin.networks.includes(selectedNetwork)
                   ? [selectedNetwork]
                   : coin.networks;
-              const primaryNet = displayNetworks[0] || 'mainnet';
+              const primaryNet = displayNetworks[0] || coin.mainnet || 'mainnet';
 
               return (
                 <motion.div
@@ -231,20 +284,36 @@ export function TokenModal({
 
                   {/* Network selection buttons */}
                   <div className="flex flex-wrap gap-1.5 pl-12">
-                    {displayNetworks.map((net) => (
-                      <button
-                        key={net}
-                        type="button"
-                        onClick={() => {
-                          onSelect(coin, net);
-                          onClose();
-                        }}
-                        className="bg-phantom-inset hover:bg-neutral-900 hover:text-white dark:hover:bg-white/20 dark:hover:text-white border border-phantom-border text-phantom-charcoal text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 transition-all active:scale-95"
-                      >
-                        <span>{formatNetworkName(net, t('native'))}</span>
-                        <ArrowRight className="w-2.5 h-2.5 opacity-70" />
-                      </button>
-                    ))}
+                    {displayNetworks.map((net) => {
+                      const isOffline = forDeposit
+                        ? (Array.isArray(coin.depositOffline) ? coin.depositOffline.includes(net) : Boolean(coin.depositOffline))
+                        : (Array.isArray(coin.settleOffline) ? coin.settleOffline.includes(net) : Boolean(coin.settleOffline));
+
+                      return (
+                        <button
+                          key={net}
+                          type="button"
+                          disabled={isOffline}
+                          onClick={() => {
+                            if (isOffline) return;
+                            onSelect(coin, net);
+                            onClose();
+                          }}
+                          className={`border text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 transition-all ${
+                            isOffline
+                              ? 'bg-phantom-inset border-phantom-border text-phantom-muted opacity-40 cursor-not-allowed'
+                              : 'bg-phantom-inset hover:bg-neutral-900 hover:text-white dark:hover:bg-white/20 dark:hover:text-white border-phantom-border text-phantom-charcoal active:scale-95 cursor-pointer'
+                          }`}
+                        >
+                          <span>{formatNetworkName(net, t('native'))}</span>
+                          {isOffline ? (
+                            <span className="text-[9px] text-red-500 font-semibold">(Offline)</span>
+                          ) : (
+                            <ArrowRight className="w-2.5 h-2.5 opacity-70" />
+                          )}
+                        </button>
+                      );
+                    })}
                   </div>
                 </motion.div>
               );

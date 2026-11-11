@@ -9,6 +9,29 @@ import { getCoinIconUrl } from '@/lib/constants';
 import { useLanguage } from '@/context/LanguageContext';
 import type { Coin } from '@/types';
 
+const KNOWN_L1_NETWORKS = new Set([
+  'bitcoin', 'ethereum', 'solana', 'litecoin', 'doge', 'monero', 'ripple',
+  'cardano', 'tron', 'bsc', 'avalanche', 'near', 'ton', 'aptos', 'sui',
+  'kaspa', 'polkadot', 'bitcoincash', 'dash', 'zcash', 'cosmos', 'stellar',
+  'kava', 'tezos', 'fantom', 'algorand', 'ravencoin', 'rootstock', 'starknet',
+  'cronos', 'zksyncera', 'base', 'arbitrum', 'polygon', 'optimism',
+]);
+
+function isNativeL1Coin(coin: Coin): boolean {
+  if (coin.mainnet) return true;
+  const cLow = coin.coin.toLowerCase();
+  return coin.networks.some((n) => {
+    const nLow = n.toLowerCase();
+    return nLow === cLow || (KNOWN_L1_NETWORKS.has(cLow) && (nLow === 'mainnet' || nLow === cLow));
+  });
+}
+
+const POPULAR_TICKERS = [
+  'BTC', 'ETH', 'SOL', 'USDT', 'USDC', 'BNB', 'TRX', 'XRP', 'DOGE', 'ADA',
+  'AVAX', 'SUI', 'LTC', 'NEAR', 'BCH', 'XMR', 'TON', 'DOT', 'LINK', 'DAI'
+];
+const POPULAR_INDEX_MAP = new Map(POPULAR_TICKERS.map((ticker, idx) => [ticker, idx]));
+
 export default function CoinsPage() {
   const router = useRouter();
   const { t } = useLanguage();
@@ -19,13 +42,14 @@ export default function CoinsPage() {
 
   const filterOptions = [
     { key: 'all', label: t('allNetworks') },
-    { key: 'solana', label: 'Solana' },
+    { key: 'native', label: t('native') },
+    { key: 'bitcoin', label: 'Bitcoin' },
     { key: 'ethereum', label: 'Ethereum' },
-    { key: 'mainnet', label: t('native') },
+    { key: 'solana', label: 'Solana' },
+    { key: 'tron', label: 'Tron' },
+    { key: 'bsc', label: 'BNB Chain' },
     { key: 'arbitrum', label: 'Arbitrum' },
     { key: 'polygon', label: 'Polygon' },
-    { key: 'bsc', label: 'BNB Chain' },
-    { key: 'tron', label: 'Tron' },
   ];
 
   useEffect(() => {
@@ -48,20 +72,47 @@ export default function CoinsPage() {
   const filteredCoins = useMemo(() => {
     let result = coins;
 
+    // Busca textual: ticker, nome ou contractAddress
     if (search.trim()) {
       const q = search.trim().toLowerCase();
-      result = result.filter(
-        (c) => c.coin.toLowerCase().includes(q) || c.name.toLowerCase().includes(q)
-      );
+      result = result.filter((c) => {
+        if (c.coin.toLowerCase().includes(q) || c.name.toLowerCase().includes(q)) {
+          return true;
+        }
+        if (c.tokenDetails) {
+          return Object.values(c.tokenDetails).some(
+            (td) => td?.contractAddress && td.contractAddress.toLowerCase().includes(q)
+          );
+        }
+        return false;
+      });
     }
 
+    // Filtro por categoria / rede
     if (selectedFilter !== 'all') {
-      result = result.filter((c) =>
-        c.networks.some((n) => n.toLowerCase() === selectedFilter.toLowerCase())
-      );
+      if (selectedFilter === 'native') {
+        result = result.filter(isNativeL1Coin);
+      } else {
+        result = result.filter((c) =>
+          c.networks.some((n) => n.toLowerCase() === selectedFilter.toLowerCase())
+        );
+      }
     }
 
-    return result.sort((a, b) => a.coin.length - b.coin.length || a.coin.localeCompare(b.coin));
+    // Ordenação: Populares primeiro, seguidas por ordem alfabética
+    return [...result].sort((a, b) => {
+      const idxA = POPULAR_INDEX_MAP.has(a.coin.toUpperCase())
+        ? POPULAR_INDEX_MAP.get(a.coin.toUpperCase())!
+        : 999;
+      const idxB = POPULAR_INDEX_MAP.has(b.coin.toUpperCase())
+        ? POPULAR_INDEX_MAP.get(b.coin.toUpperCase())!
+        : 999;
+
+      if (idxA !== idxB) {
+        return idxA - idxB;
+      }
+      return a.coin.localeCompare(b.coin);
+    });
   }, [coins, search, selectedFilter]);
 
   return (

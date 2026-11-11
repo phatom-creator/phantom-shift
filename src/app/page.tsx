@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import {
@@ -22,6 +22,7 @@ import { showToast } from '@/components/Toast';
 import { validateCryptoAddress, parseSideShiftError } from '@/lib/validator';
 import { getStoredRefunds, saveStoredShift } from '@/lib/storage';
 import { getCoinIconUrl } from '@/lib/constants';
+import { getRecommendedDepositAmount } from '@/lib/utils';
 import { useLanguage } from '@/context/LanguageContext';
 import type { Coin, Pair, QuoteResponse, ShiftDetails } from '@/types';
 
@@ -40,7 +41,8 @@ export default function SwapPage() {
   // Selected Coins & Amounts
   const [depositCoin, setDepositCoin] = useState('btc');
   const [depositNetwork, setDepositNetwork] = useState('bitcoin');
-  const [depositAmount, setDepositAmount] = useState('0.05');
+  const [depositAmount, setDepositAmount] = useState('0.0004');
+  const isUserEditedAmountRef = useRef(false);
 
   const [settleCoin, setSettleCoin] = useState('usdt');
   const [settleNetwork, setSettleNetwork] = useState('tron');
@@ -109,7 +111,12 @@ export default function SwapPage() {
         const pairData: Pair = await pairRes.json();
         setPair(pairData);
 
-        const cleanAmt = depositAmount.replace(',', '.');
+        let cleanAmt = depositAmount.replace(',', '.');
+        if (!isUserEditedAmountRef.current && pairData.min) {
+          cleanAmt = getRecommendedDepositAmount(pairData.min);
+          setDepositAmount(cleanAmt);
+        }
+
         const depAmtNum = parseFloat(cleanAmt);
         const rateNum = parseFloat(pairData.rate);
 
@@ -165,6 +172,7 @@ export default function SwapPage() {
 
   // Invert coins with fluid rotation
   function handleInvert() {
+    isUserEditedAmountRef.current = false;
     setInvertRotation((prev) => prev + 180);
     setQuote(null);
     const tempC = depositCoin;
@@ -179,6 +187,7 @@ export default function SwapPage() {
   function handleTokenSelect(coin: Coin, network: string) {
     setQuote(null);
     if (isSelectingDeposit) {
+      isUserEditedAmountRef.current = false;
       setDepositCoin(coin.coin);
       setDepositNetwork(network);
     } else {
@@ -385,8 +394,12 @@ export default function SwapPage() {
                   {t('min')}:{' '}
                   <button
                     type="button"
-                    onClick={() => setDepositAmount(pair.min)}
-                    className="font-bold text-phantom-gold hover:underline"
+                    onClick={() => {
+                      setDepositAmount(getRecommendedDepositAmount(pair.min));
+                      isUserEditedAmountRef.current = true;
+                    }}
+                    title="Preencher valor sugerido próximo ao mínimo"
+                    className="font-bold text-phantom-gold hover:underline cursor-pointer"
                   >
                     {pair.min}
                   </button>
@@ -396,8 +409,12 @@ export default function SwapPage() {
                   {t('max')}:{' '}
                   <button
                     type="button"
-                    onClick={() => setDepositAmount(pair.max)}
-                    className="font-bold text-phantom-gold hover:underline"
+                    onClick={() => {
+                      setDepositAmount(pair.max);
+                      isUserEditedAmountRef.current = true;
+                    }}
+                    title="Preencher valor máximo"
+                    className="font-bold text-phantom-gold hover:underline cursor-pointer"
                   >
                     {pair.max}
                   </button>
@@ -441,7 +458,10 @@ export default function SwapPage() {
                 type="number"
                 step="any"
                 value={depositAmount}
-                onChange={(e) => setDepositAmount(e.target.value)}
+                onChange={(e) => {
+                  setDepositAmount(e.target.value);
+                  isUserEditedAmountRef.current = true;
+                }}
                 placeholder="0.0"
                 className="w-full text-right text-2xl font-extrabold text-phantom-black bg-transparent outline-none tracking-tight placeholder:text-phantom-muted [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
